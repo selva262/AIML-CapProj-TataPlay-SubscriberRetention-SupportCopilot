@@ -75,8 +75,8 @@ def subscriber_figures(subs):
 
     # --- Age Checks ---
     print("Blank age:", subs["age"].isna().sum())                        # Missing Ages
-    # An age below 10 or above 100 is impossible, so we count it as bad data.
-    print("Age outside 10-100:", ((subs["age"] < 10) | (subs["age"] > 100)).sum())
+    # An Age below 10 or above 100 is impossible, so we count it as bad data.
+    print("Age outside 10Y-100Y:", ((subs["age"] < 10) | (subs["age"] > 100)).sum())
     
     # --- Other Missing Values ---
     print("Blank payment_mode:", subs["payment_mode"].isna().sum())

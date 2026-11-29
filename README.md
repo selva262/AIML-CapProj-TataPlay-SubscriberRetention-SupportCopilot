@@ -162,7 +162,7 @@ Name: count, dtype: int64
 
 Total Successful Amount: 6457573.0
 
-Final Summary:Saved clean CSVs in data/clean folder, created data/tataplay.db and saved the three CSVs as three tables in it.
+*** Summary: Saved clean CSVs in data/clean folder, created data/tataplay.db and saved the three CSVs as three tables in it.
 
 
 ## A3. SQL Queries Results
@@ -237,6 +237,32 @@ Q4 - Running Total for the Subscriber TP00010:
 
 
 ## Part B
+
+
+## B1. Problem Framing Table(The 5 Questions)
+
+| Sl.No. | Question | What to cover |
+|---|---|---|
+| 1. | What decision does the Prediction drive? | The Prediction provides Retention Desk, the data of "Which Subscribers should be contacted *before* April-2026 |
+| 2. | Who acts, and what do they do differently? | The Retention Desk will act upon the Prediction data recived in prior and shall offer a deal to the predicted Churners instead of waiting |
+| 3. | Exact Target Column | Churned |
+| 4. | Whether Target - Number, Category or Absent? | Target Column is Category (Yes/No), so Binary Classification |
+| 5. | What does a Wrong Prediction Cost? | With a Wrong Prediction, Missing a Leaving Subscriber will Costs(Revenue Loss): INR 1,200. Offering a Needless Retention deal to a Staying Subscriber will Costs: INR 300 |
+
+
+## B2. Problem Framing Table(The 5 Questions)
+
+
+
+## B3. Problem Framing Table(The 5 Questions)
+
+
+
+## B4. Problem Framing Table(The 5 Questions)
+
+
+
+## B5. Problem Framing Table(The 5 Questions)
 
 
 

@@ -47,7 +47,7 @@ LEAKY_COLUMNS = ["closure_request_logged", "next_cycle_recharge_inr"]
 
 
 # =============================================================================
-# 2. FEATURES BUILDING 
+# 2. BUILDING - FEATURES & MODELLING TABLE
 # =============================================================================
 def compute_recharge_features(subs, rech, snapshot=SNAPSHOT):
     """Add n_success_6m, n_failed_6m and recency_days to a subscribers table.
@@ -135,9 +135,9 @@ def make_splits(df):
 # 4. PREPROCESSING AND MODEL PIPELINE
 # =============================================================================
 def build_preprocessor(numeric=None, categorical=None):
-    """Build the ColumnTransformer (not yet fitted).
+    """Build the ColumnTransformer (Not Yet Fitted).
 
-    Numeric columns : Median Imputation, then Standard Scaling.
+    Numeric Columns : Median Imputation, then Standard Scaling.
     Categorical     : Most-Frequent Imputation, then One-Hot Encoding
                       (Unseen Categories are ignored instead of Crashing).
 
