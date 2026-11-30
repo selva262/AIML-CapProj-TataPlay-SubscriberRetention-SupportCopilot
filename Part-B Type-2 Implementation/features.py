@@ -31,7 +31,8 @@ RANDOM_STATE = 42                       # For Reproducible train/val/test Splits
 
 TARGET = "churned"                      # The Column using we are trying to Predict (1=churned, 0=retained)
 
-# Features that are used to Predict the Target. They are all in the Clean Subscribers table, except for the Three Recharge features which are computed from the Clean Recharges Table.
+# Features that are used to Predict the Target. 
+# They are all in the Clean Subscribers table, except for the Three Recharge features which are computed from the Clean Recharges Table.
 NUMERIC_FEATURES = [
     "tenure_months", "age", "add_on_count", "monthly_recharge_inr",
     "hours_watched_per_week", "hd_hours_per_week", "sports_hours_per_week",
@@ -70,8 +71,8 @@ def compute_recharge_features(subs, rech, snapshot=SNAPSHOT):
         A Copy of subs with the Three new Columns added.
     """
 
-    rech = rech.copy()
-    rech["recharge_date"] = pd.to_datetime(rech["recharge_date"])
+    rech = rech.copy()          # Copy, so the Original is Unchanged
+    rech["recharge_date"] = pd.to_datetime(rech["recharge_date"])   # Convert to Datetime for Comparison
     rech = rech[rech["recharge_date"] <= snapshot]        # Nothing after the Snapshot
 
     success = rech[rech["status"] == "success"]
@@ -80,12 +81,17 @@ def compute_recharge_features(subs, rech, snapshot=SNAPSHOT):
     # Compute the Three Features by Grouping on subscriber_id
     n_success = success.groupby("subscriber_id").size()
     n_failed = failed.groupby("subscriber_id").size()
-    last_success = success.groupby("subscriber_id")["recharge_date"].max()
+    last_success = success.groupby("subscriber_id")["recharge_date"].max()  # Last Successful Recharge Date
 
+    # Add the Three Features to the Subscribers Table
     out = subs.copy()
+    # Fill Missing Counts with 0 and Convert to int
     out["n_success_6m"] = out["subscriber_id"].map(n_success).fillna(0).astype(int)
     out["n_failed_6m"] = out["subscriber_id"].map(n_failed).fillna(0).astype(int)
     out["recency_days"] = (snapshot - out["subscriber_id"].map(last_success)).dt.days
+    # recency_days is NaN if the Subscriber has no Successful Recharge
+    # recency_days is the difference between the Snapshot and the Last Successful Recharge Date
+    # The Result is a Timedelta, so we take the .dt.days to get an Integer number of days.
     return out
 
 
