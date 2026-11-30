@@ -245,33 +245,37 @@ dtype: int64
 | 4. | Whether Target - Number, Category or Absent? | Target Column is Category (Yes/No), so Binary Classification |
 | 5. | What does a Wrong Prediction Cost? | With a Wrong Prediction, Missing a Leaving Subscriber will Costs(Revenue Loss): INR 1,200. Offering a Needless Retention deal to a Staying Subscriber will Costs: INR 300 |
 
-
-## Task-2(B2). Modelling, Split & Leakage Experiment
-
-### **===== Reports - Problem Framing & Feature Building =====**
+### **===== Task-1(B1) : Framing Numbers - Class Balance Report =====**
 
 Class Balance: 514 of 2400, Churned-(21.42%)
+
+
+## Task-2(B2). Features Building, Data Split & Leakage Experiment
+
+### **===== Task-2: Features Building Report =====**
+
 'recency_days' Missing for: 76 subscribers
 'n_success_6m' Total: 11442 
 'n_failed_6m' Total: 1422
 
 
-### **===== Size and Number of Churners in each Set =====**
+### **===== Task-2 : Data-Set Split Report - Size and Number of Churners in each Set =====**
 
 Train-Set      : 1440 Rows, 308 Churners
 Validation-Set : 480 Rows, 103 Churners
 Test-Set       : 480 Rows, 103 Churners
 
 
-### **===== Reports - Leakage Experiment =====**
+### **===== Task-2 : Leakage Experiment Report =====**
 
 Leakage Experiment (Validation Set, Random Forest 100 trees):
-  WITHOUT Leaky Columns: Accuracy 0.823  Churn F1 0.514
-  WITH Leaky Columns   : Accuracy 0.983  Churn F1 0.961
+  WITHOUT Leaky Columns: Accuracy - 0.823,  Churn_F1 - 0.514
+  WITH Leaky Columns   : Accuracy - 0.983,  Churn_F1 - 0.961
 
 
 ## Task-3(B3). Preprocessing without Leakage
 
+Preprocessing(Fitted on Training Rows only) Report :
 | Metric | Result |
 |---|---|
 | Number of Output Columns | 31 |
@@ -280,7 +284,7 @@ Leakage Experiment (Validation Set, Random Forest 100 trees):
 | Missing Values after Transform: | (Train-0, Validation-0) |
 | Assertion Passed: | No Missing Values remains after Transform. |
 
-*** **Difference in Train-Set Mean & Full-Data-Set Mean** : The Scaler saw only the 1,440 Training-Set rows, and the Full-Data-Set figure includes the Validation-Set and Test-Set rows too.
+*** **Difference in 'Scaler-Learned Train-Set Mean(22.65)' & 'Full-Data-Set Mean(22.46)' ** : The Scaler saw only the 1,440 Training-Set rows, and the Full-Data-Set figure includes the Validation-Set and Test-Set rows too.
 
 
 

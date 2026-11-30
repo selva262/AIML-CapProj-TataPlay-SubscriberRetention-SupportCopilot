@@ -3,7 +3,7 @@
 Capstone Project: Tata Play Subscriber Retention & Support Copilot
 ====================================================================
 
-b1_framing_modelling_split_leakage.py  --  Part-B, Task-1 & Task-2
+b1_b2_framing_modelling_split_leakage.py  --  Part-B, Task-1 & Task-2
 ====================================================================
 Purpose : (1) Report the Class Balance for the Framing Table,
           (2) Build the Modelling Table and Report the recency_days gap,
@@ -11,7 +11,7 @@ Purpose : (1) Report the Class Balance for the Framing Table,
           (4) Prove the damage caused by Leaky Columns.
 Reads   : data/clean/*.csv (through features.py)
 Writes  : Nothing(Prints the Results to the Terminal, Manually Copy-Paste the Output to README.md)
-Run     : python b1_framing_modelling_split_leakage.py
+Run     : python b1_b2_framing_modelling_split_leakage.py
 """
 
 from sklearn.ensemble import RandomForestClassifier
