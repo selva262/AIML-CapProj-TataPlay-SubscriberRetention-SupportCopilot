@@ -9,7 +9,7 @@ two or three sentences on what the project is, plus the Python and library versi
 
 numbered shell commands, from creating the venv to the last script. A grader will run these in order, so every script must be listed in the order it has to run. Add each new script as you create it.
 
-# Part A
+# Part-A
 
 
 ## Task-1(A1). Audit the Raw Data
@@ -232,7 +232,7 @@ dtype: int64
 
 
 
-# Part B
+# Part-B
 
 
 ## Task-1(B1). Problem Framing Table(The 5 Questions)
@@ -284,23 +284,29 @@ Preprocessing(Fitted on Training Rows only) Report :
 | Missing Values after Transform: | (Train-0, Validation-0) |
 | Assertion Passed: | No Missing Values remains after Transform. |
 
-*** **Difference in 'Scaler-Learned Train-Set Mean(22.65)' & 'Full-Data-Set Mean(22.46)' ** : The Scaler saw only the 1,440 Training-Set rows, and the Full-Data-Set figure includes the Validation-Set and Test-Set rows too.
+*** **Difference in 'Scaler-Learned Train-Set Mean(22.65)' & 'Full-Data-Set Mean(22.46)'** : The Scaler saw only the 1,440 Training-Set rows, and the Full-Data-Set figure includes the Validation-Set and Test-Set rows too.
+
+
+## Task-4(B4). Baselines, Simple Models & OverFitting Sweep
 
 
 
-## Task-4(B4). Problem Framing Table(The 5 Questions)
+
+## Task-5(B5). Tune with Cross-Validation
 
 
 
-## Task-5(B5). Problem Framing Table(The 5 Questions)
+
+## Task-6(B6). Threshold and Test Evaluation, then Persisting the Model.
 
 
 
-## Part C
+
+## Part-C
 
 
 
-## Part D
+## Part-D
 
 
 
