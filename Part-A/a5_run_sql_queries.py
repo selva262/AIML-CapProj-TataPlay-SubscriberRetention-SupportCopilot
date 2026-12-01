@@ -3,13 +3,13 @@
 Capstone Project: Tata Play Subscriber Retention & Support Copilot
 ====================================================================
 
-a3_run_queries.py  --  Part-A, Step-4: Run the four SQL queries from Python
+a5_run_sql_queries.py  --  Part-A, Step-4: Run the four SQL queries from Python
 ===========================================================================
 Purpose : Run sql/queries.sql against data/tataplay.db, print each result,
           and confirm one row of Q1 with an independent pandas calculation.
 Reads   : sql/queries.sql, data/tataplay.db, data/clean/*.csv
 Writes  : Nothing (Prints the Results to the Terminal, Manually copy-paste the output to README.md)
-Run     : python a3_run_queries.py
+Run     : python a5_run_sql_queries.py
 """
 
 import re

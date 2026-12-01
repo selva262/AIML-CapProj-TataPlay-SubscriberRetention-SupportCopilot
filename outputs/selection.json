@@ -1,0 +1,7 @@
+{
+  "selected_model": "random_forest",
+  "thresholds": {
+    "logistic_regression": 0.2,
+    "random_forest": 0.3
+  }
+}

@@ -11,13 +11,22 @@ Writes  : outputs/churn_model.joblib, outputs/test_scores.csv
 Run     : python b7_explain_persist_score.py
 """
 
+import os
+import sys
+from pathlib import Path
+
 import json
 
 import joblib
 import numpy as np
 import pandas as pd
 
-import features as ft
+# --- Make the Project Root Importable and the Working Directory ---
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+os.chdir(ROOT)
+
+import features as ft       # Import the shared features.py(file) module from the project root, which contains functions and constants for Feature engineering and Data processing.
 
 
 def top_forest_features(rf_pipeline, n=5):
@@ -60,36 +69,43 @@ def main():
     selection = json.load(open("outputs/selection.json"))
     selected = selection["selected_model"]
 
+    print(f"===== PART-B,TASK-7: EXPLAIN, PERSIST AND SCORE - REPORTS =====")
 
     # ---- (a) Explanations
-    print("Top 5 Random-Forest Feature Importances:")
+    print(f"\n===== Task-7.(a) : EXPLANATIONS - REPORT =====\n")
+    print("Top 5 Random-Forest Feature-Importances:")
     print(top_forest_features(models["random_forest"]).to_string())
 
     coefs = logistic_coefficients(models["logistic_regression"])
-    print("\n\nLogistic-Regression Coefficients(Selected Features):")
+    print("\nLogistic-Regression Coefficients(Selected-Features):")
     for name in ["num__support_calls_90d", "num__tenure_months", "num__n_failed_6m"]:
-        print(f"  {name:<28} {coefs[name]:+.2f}")
+        print(f"{name:<28} {coefs[name]:+.2f}")
 
 
     # ---- (b) Persist and Prove an exact reload
+    print(f"\n\n===== Task-7.(b) : PERSIST AND RELOAD - REPORT =====")
     pipeline = models[selected]
     joblib.dump(pipeline, "outputs/churn_model.joblib")
     reloaded = joblib.load("outputs/churn_model.joblib")
     same_labels = np.array_equal(pipeline.predict(X_test), reloaded.predict(X_test))
     same_proba = np.array_equal(pipeline.predict_proba(X_test), reloaded.predict_proba(X_test))
-    print(f"\n***Summary-1: Saved the results to outputs/churn_model.joblib. Selected-Model is: {selected}")
-    print(f"\n***Summary-2: Reloaded Model reproduces the Original Test Predictions exactly?: {same_labels and same_proba}")
+    print(f"\n***Summary-1: Saved the results to outputs/churn_model.joblib. Selected-Model is :  {selected}")
+    print(f"\n***Summary-2: (Reloaded Model reproduces the Original Test Predictions exactly) - ? : {same_labels and same_proba}")
     assert same_labels and same_proba
 
 
     # ---- (c) Test Scores for Part-C
+    print(f"\n\n===== Task-7.(c) : TEST SCORES - REPORT =====")
     scores = pd.DataFrame({
         "subscriber_id": test_df["subscriber_id"].to_numpy(),
         "churn_probability": reloaded.predict_proba(X_test)[:, 1],
         "churned": test_df[ft.TARGET].to_numpy(),
     })
+    print(f"\nTest-Scores are: Rows - {scores.shape[0]}, Columns - {list(scores.columns)}")
+
+    print("\n\n===== Task-7 : Output of this Task =====\n")
     scores.to_csv("outputs/test_scores.csv", index=False)
-    print(f"\n***Summary-3: Saved the results to outputs/test_scores.csv. Saved Results are: Rows-{scores.shape[0]}, Columns-{list(scores.columns)}")
+    print(f"***Output-Summary: Saved the results to outputs/test_scores.csv.")
 
 
 if __name__ == "__main__":

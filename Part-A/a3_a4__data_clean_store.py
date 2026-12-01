@@ -3,14 +3,14 @@
 Capstone Project: Tata Play Subscriber Retention & Support Copilot
 ====================================================================
 
-a2_clean_store.py  --  Part-A, Step-2: Clean the data and store it
+a3_a4_data_clean_store.py  --  Part-A, Step-2: Clean the data and store it
 ==================================================================
 Purpose : Turn the messy raw exports into trusted Clean Tables, then Save
           them as CSV files and as a SQLite database.
 Reads   : data/raw/subscribers.csv, data/raw/recharges.csv, data/raw/plans.csv
 Writes  : data/clean/subscribers.csv, data/clean/recharges.csv, data/clean/plans.csv
           data/tataplay.db  (Tables: Subscribers, Recharges, Plans)
-Run     : python a2_clean_store.py
+Run     : python a3_a4_data_clean_store.py
 
 IMPORTANT RULE: 
 1. No Missing Value is filled in this Script.

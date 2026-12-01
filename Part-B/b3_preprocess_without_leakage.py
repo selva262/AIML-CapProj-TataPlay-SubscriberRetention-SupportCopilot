@@ -3,17 +3,26 @@
 Capstone Project: Tata Play Subscriber Retention & Support Copilot
 ====================================================================
 
-b2_preprocess_without_leakage.py  --  Part-B, Task-3: Preprocess without Leakage
+b3_preprocess_without_leakage.py  --  Part-B, Task-3: Preprocess without Leakage
 =================================================================================
 Purpose : Fit the Preprocessor on TRAINING Rows only, then Report what it Learned.
 Reads   : data/clean/*.csv (through features.py)
 Writes  : Nothing(Prints the Results to the Terminal, Manually Copy-Paste the Output to README.md)
-Run     : python b2_preprocess_without_leakage.py
+Run     : python b3_preprocess_without_leakage.py
 """
+
+import os
+import sys
+from pathlib import Path
 
 import numpy as np
 
-import features as ft
+# --- Make the Project Root Importable and the Working Directory ---
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+os.chdir(ROOT)
+
+import features as ft       # Import the shared features.py(file) module from the project root, which contains functions and constants for Feature engineering and Data processing.
 
 
 def main():

@@ -14,10 +14,19 @@ Writes  : Nothing(Prints the Results to the Terminal, Manually Copy-Paste the Ou
 Run     : python b1_b2_framing_modelling_split_leakage.py
 """
 
+import os
+import sys
+from pathlib import Path
+
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score, f1_score
 
-import features as ft
+# --- Make the Project Root Importable and the Working Directory ---
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+os.chdir(ROOT)
+
+import features as ft       # Import the shared features.py(file) module from the project root, which contains functions and constants for Feature engineering and Data processing.
 
 
 # ==============================================================

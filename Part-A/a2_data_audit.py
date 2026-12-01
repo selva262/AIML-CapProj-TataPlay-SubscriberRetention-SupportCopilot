@@ -3,7 +3,7 @@
 Capstone Project: Tata Play Subscriber Retention & Support Copilot
 ====================================================================
 
-a1_audit.py  --  Part-A, Step-1: Audit the Raw CSVs(Tables)
+a2_data_audit.py  --  Part-A, Step-1: Audit the Raw CSVs(Tables)
 =====================================================
 Purpose : First-look health check of the two raw input files i.e, Measure the "mess" in the raw exports BEFORE cleaning anything.
 Reads: data/raw/subscribers.csv, data/raw/recharges.csv
@@ -13,7 +13,7 @@ What this Script Reports:
     3. Specific quality checks on recharges (bad amounts, messy status, orphan rows)
 Writes: Nothing(Prints the Audit Results to the Terminal, Manually Copy-Paste the Output to README.md)
 Note: This script only READS and REPORTS. It does not modify or fix any data.
-Run     : python a1_audit.py
+Run     : python a2_data_audit.py
 """
 
 import io

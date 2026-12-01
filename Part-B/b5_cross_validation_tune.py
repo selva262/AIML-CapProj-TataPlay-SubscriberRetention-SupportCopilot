@@ -15,6 +15,8 @@ Note    : Neither Validation nor Test Rows are used here.
 """
 
 import os
+import sys
+from pathlib import Path
 
 import joblib
 import pandas as pd
@@ -22,7 +24,13 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import GridSearchCV, StratifiedKFold
 
-import features as ft
+# --- Make the Project Root Importable and the Working Directory ---
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+os.chdir(ROOT)
+
+import features as ft       # Import the shared features.py(file) module from the project root, which contains functions and constants for Feature engineering and Data processing.
+
 
 N_SPLITS = 5
 
@@ -58,8 +66,9 @@ def report(name, search):
     """
     n_combinations = len(search.cv_results_["params"])
     best_std = search.cv_results_["std_test_score"][search.best_index_]
-    print(f"\n===== {name} Reports =====\n")
-    print(f"Combinations: {n_combinations} \nModel Fits: {n_combinations * N_SPLITS}")
+    print(f"\n===== {name} - Tuning Report =====\n")
+    print(f"Combinations: {n_combinations}")
+    print(f"Model Fits: {n_combinations * N_SPLITS}")
     print(f"Best Parameters: {search.best_params_}")
     print(f"Best Mean CV_F1: {search.best_score_:.3f} \nStandard Deviation across Folds: {best_std:.3f}")
 
@@ -70,6 +79,8 @@ def main():
     train_df, _, _ = ft.make_splits(ft.load_modelling_table())    # Only Train is used
     X_train, y_train = train_df[ft.FEATURES], train_df[ft.TARGET]
 
+    print(f"===== LOGISTIC-REGRESSION & RANDOM-FOREST PIPELINES - TUNING(USING GRIDSEARCH-CV[StratifiedKFold]) REPORTS =====")
+
     # ---- Logistic Regression: C in {0.01, 0.1, 1, 10, 100}
     lr_search = run_grid(
         ft.make_model_pipeline(LogisticRegression(max_iter=1000)),
@@ -79,7 +90,6 @@ def main():
     per_c = pd.DataFrame({"C": lr_search.cv_results_["param_model__C"],
                           "mean_cv_f1": lr_search.cv_results_["mean_test_score"].round(3)})
     print(f"\nMean CV_F1 for every C:\n{per_c.to_string(index=False)}")
-    print(f"\n")
 
     # ---- Random Forest: 3 x 5 x 3 = 45 combinations
     rf_search = run_grid(
@@ -91,12 +101,13 @@ def main():
     report("Random Forest", rf_search)
 
     # ---- Save the Best(already Refitted on All Training rows) Pipelines
+    print("\n\n===== Task-5 : Output of this Task =====\n")
     os.makedirs("outputs", exist_ok=True)
     joblib.dump({"logistic_regression": lr_search.best_estimator_,
                  "random_forest": rf_search.best_estimator_},
                 "outputs/tuned_models.joblib")                     
     # joblib.dump() saves the two best pipelines to a file, which is used by b6 and b7.
-    print("\n***Summary: Saved the results to Outputs/tuned_models.joblib")
+    print("***Output-Summary: Saved the results to Outputs/tuned_models.joblib")
 
 
 if __name__ == "__main__":

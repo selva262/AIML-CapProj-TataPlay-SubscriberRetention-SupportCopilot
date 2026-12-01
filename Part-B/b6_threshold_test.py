@@ -16,6 +16,10 @@ Run     : python b6_threshold_test.py
 Cost    : 1,200 x (Missed Churners) + 300 x (Needless Offers)
 """
 
+import os
+import sys
+from pathlib import Path
+
 import json
 
 import joblib
@@ -23,7 +27,13 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import confusion_matrix, f1_score, precision_score, recall_score
 
-import features as ft
+# --- Make the Project Root Importable and the Working Directory ---
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+os.chdir(ROOT)
+
+import features as ft       # Import the shared features.py(file) module from the project root, which contains functions and constants for Feature engineering and Data processing.
+
 
 COST_MISS = 1200      # A Churner we failed to flag (Lost Revenue)
 COST_OFFER = 300      # An Offer made to someone who would have Stayed
@@ -84,40 +94,47 @@ def main():
     X_test, y_test = test_df[ft.FEATURES], test_df[ft.TARGET].to_numpy()
     models = joblib.load("outputs/tuned_models.joblib")
 
-    # ---- Step 1: thresholds on VALIDATION only
+    print(f"===== PART-B,TASK-6: CHOOSING OF THRESHOLD by COST & EVALUATION ON TEST-SET - REPORTS =====")
+
+    # ---- Step-1: Thresholds on VALIDATION-Set only
+    print(f"\n===== Task-6 : CHOOSE THRESHOLD By COST - REPORT =====\n")
     chosen, val_cost = {}, {}
     for name, model in models.items():
         proba_val = model.predict_proba(X_val)[:, 1]
         chosen[name], val_cost[name], table = pick_threshold(y_val, proba_val)
-        print(f"\n===== {name}: Validation Cost Curve =====\n")
+        print(f"\n===== {name}: Threshold(Churned Probability) vs Validation-Cost(INR) Curve =====\n")
         print(table.to_string(index=False))
-        print(f"\nCheapest Threshold: {chosen[name]}  \nValidation Cost(INR): {val_cost[name]:,}")
+        print(f"\nCheapest-Threshold: {chosen[name]} --> Validation-Cost(INR): {val_cost[name]:,}\n")
 
-    # ---- Step 2: Select the Model using VALIDATION cost (not the test result)
+    # ---- Step-2: Select the Model using VALIDATION Cost (not the test result)
+    print(f"\n===== Task-6 : SELECT MODEL USING THRESHOLD CHOSEN - REPORT =====\n")
     selected = min(val_cost, key=val_cost.get)
-    print(f"\nSELECTED-MODEL (Lowest Validation Cost): {selected}")
+    print(f"SELECTED-MODEL(Based on Chosen Threshold and Lowest Validation-Cost): {selected}")
 
-    # ---- Step 3: the first and only look at the TEST set
+
+    # ---- Step-3: The First and only look at the TEST-Set
+    print(f"\n\n===== Task-6 : CHOSEN THRESHOLD EVALUATION on TEST-SET - REPORT =====")
     no_action = COST_MISS * int(y_test.sum())
     offer_all = COST_OFFER * int((y_test == 0).sum())
-    print("\n===== TEST-SET Results =====\n")
     print(f"Test-Set Churners: {int(y_test.sum())} \nNo-Action Cost(INR): {no_action:,}"
           f"\nOffer-Everybody Cost(INR): {offer_all:,}\n")
     results = {name: evaluate_on_test(model, chosen[name], X_test, y_test)
                for name, model in models.items()}
     print(pd.DataFrame(results).T.to_string())
 
-    # ---- Step 4: The Three Bars the selected Model must clear
+    print("\n\n===== Task-6 : MODEL SELECTION - FINAL EVALUATION =====")
+    # ---- Step-4: The Three Bars the Selected-Model must clear
     sel = results[selected]
-    print(f"\nBars for the Selected Model ({selected}):")
-    print(f"  Cost: ({sel['cost_inr']:,} <= {0.6 * no_action:,.0f}(60% of No-Action))? -",
+    print(f"\nBars for the Selected-Model({selected}):")
+    print(f"  Cost: ({sel['cost_inr']:,} <= {0.6 * no_action:,.0f}[60% of No-Action])? -",
           sel["cost_inr"] <= 0.6 * no_action)
     print(f"  Recall: ({sel['recall']} >= 0.55)? -", sel["recall"] >= 0.55)
     print(f"  F1: ({sel['F1']} >= 0.50)? -", sel["F1"] >= 0.50)
 
+    print("\n\n===== Task-6 : Output of this Task =====\n")
     with open("outputs/selection.json", "w") as f:
         json.dump({"selected_model": selected, "thresholds": chosen}, f, indent=2)
-    print("\n***Summary: Saved the results to outputs/selection.json")
+    print(f"***Output-Summary: Saved the results to outputs/selection.json")
 
 
 if __name__ == "__main__":
