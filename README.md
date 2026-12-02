@@ -652,6 +652,80 @@ Bars for the Selected-Model(random_forest):
 # PART-C
 
 
+## (PART-C, TASK-1 & TASK-2) - CLUSTER WITH K-MEANS, PROFILE, NAME & ASSIGN
+
+
+**===== PART-C, TASK-(1 & 2): K-MEANS SWEEP, SEGMENTS-(PROFILES, NAMES & RECOMMENDED ACTIONS), ASSIGN a NEW SUBSCRIBER - REPORTS =====**
+
+
+**===== Task-1 : K-MEANS SWEEP - REPORT =====**
+
+ | K | Inertia | Silhouette |
+|---:|---:|---:|
+| 2 | 3728.2 | 0.420 |
+| 3 | 2813.0 | 0.346 |
+| 4 | 2193.9 | 0.340 |
+| 5 | 1781.1 | 0.343 |
+| 6 | 1502.5 | 0.344 |
+| 7 | 1292.8 | 0.364 |
+| 8 | 1191.4 | 0.336 |
+
+
+**===== Task-2 : SEGMENTS-(PROFILES, NAMES & RECOMMENDED ACTIONS) FOR FINAL-K = 4 - REPORTS =====**
+
+
+**===== Task-2 : SEGMENTS-(PROFILES & NAMES) FOR SELECTED-FINAL-K = 4 - REPORT =====**
+                                                                                               
+| segment_id | size | mean_tenure | mean_hours | mean_monthly_recharge(INR) | churn_rate_percent(%) | segment_name |
+|---:|---:|---:|---:|---:|---:|---|
+| 0 | 593 | 23.58 | 7.08 | 301.33 | 22.43 | Budget Regulars |
+| 1 | 543 | 34.16 | 22.24 | 559.73 | 13.44 | Core Family Viewers |
+| 2 | 480 | 34.20 | 33.64 | 942.32 | 10.62 | Premium Loyalists |
+| 3 | 784 | 6.32 | 14.85 | 513.51 | 32.78 | At-Risk Newcomers |
+
+***Note:Cluster-Numbers(segment_id) are just Labels Only with No Order
+
+
+**===== Task-2 : SEGMENTS-(RECOMMENDED ACTIONS) FOR SELECTED-FINAL-K = 4 - REPORT =====**
+
+**Recommended Actions for each Segment:**
+  Budget Regulars: Offer Low-cost add-on packs and gentle upgrade nudges.
+  Core Family Viewers: Promote Family bundles and HD upgrades at Renewal.
+  Premium Loyalists: Protect the relationship: Early-Renewal Perks and Prioritize Technical Support.
+  At-Risk Newcomers: Act First: Onboarding Calls, Auto-Renew set-up and Retention offers.
+
+
+**===== Task-2 : ASSIGN a NEW SUBSCRIBER - REPORT =====**
+
+New Subscriber Values before Scaled: --> [Tenure - 4 Months, Hours Watched - 15 h/week, Monthly Recharge - INR 520]
+New Subscriber Values after Scaled: --> [-1.206 -0.323 -0.143]
+
+Euclidean Distance to Segments (from Nearest to Farthest):
+  Euclidean Distance to Segment-3 (At-Risk Newcomers): 0.153
+  Euclidean Distance to Segment-0 (Budget Regulars): 1.708
+  Euclidean Distance to Segment-1 (Core Family Viewers): 2.094
+  Euclidean Distance to Segment-2 (Premium Loyalists): 3.117
+
+Hand Computation -> Nearest Segment based on Euclidean Distance is: Segment-3 (At-Risk Newcomers)
+
+K-means Prediction -> Nearest Segment based on kmeans.predict is: Segment-3 (At-Risk Newcomers)
+
+For SELECTED-FINAL-K = 4, Hand Computation and kmeans.predict agree
+
+
+**===== Task-2 : Output of this Task =====**
+
+**Output-Summary:** Saved the results with the Columns-[subscriber_id, segment_id, segment_name] included to '**outputs/segments.csv**' for all: **2400** Subscribers(Rows)
+
+
+## (PART-C, TASK-3) - COLLINEARITY, SPEND MODEL WITH RIDGE & LASSO
+
+
+
+
+
+## (PART-C, TASK-4) - REVENUE AT RISK
+
 # PART-D
 
 

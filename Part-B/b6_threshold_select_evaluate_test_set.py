@@ -3,7 +3,7 @@
 Capstone Project: Tata Play Subscriber Retention & Support Copilot
 ====================================================================
 
-b6_threshold_test.py  --  Part-B, Task-6: Cost-based Threshold, then ONE Test evaluation
+b6_threshold_select_evaluate_test_set.py  --  Part-B, Task-6: Cost-based Threshold, then ONE Test evaluation
 ========================================================================================
 Purpose : 1. For each Tuned Model, try Thresholds 0.10..0.90 on the VALIDATION-Set
              and pick the cheapest one.
@@ -12,7 +12,7 @@ Purpose : 1. For each Tuned Model, try Thresholds 0.10..0.90 on the VALIDATION-S
              the "No Action" and "Offer Everybody" policies.
 Reads   : outputs/tuned_models.joblib (from b3_tune.py), data/clean/*.csv
 Writes  : outputs/selection.json  (Selected Model name and Thresholds, used by b5)
-Run     : python b6_threshold_test.py
+Run     : python b6_threshold_select_evaluate_test_set.py
 Cost    : 1,200 x (Missed Churners) + 300 x (Needless Offers)
 """
 

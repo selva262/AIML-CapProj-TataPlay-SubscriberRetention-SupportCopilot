@@ -3,14 +3,14 @@
 Capstone Project: Tata Play Subscriber Retention & Support Copilot
 ====================================================================
 
-b4_baselines_overfitting.py  --  Part-B, Task-4: Baseline, Simple Models and Overfitting
+b4_baseline_simplemodels_overfitting.py  --  Part-B, Task-4: Baseline, Simple Models and Overfitting
 ============================================================================
 Purpose : Report the Majority-Class Baseline, a Logistic Regression, an
           unrestricted Decision Tree and a default Random Forest on the
           VALIDATION set, then sweep the Decision Tree's max_depth 1..10.
 Reads   : data/clean/*.csv (through features.py)
 Writes  : Nothing(Prints the Results to the Terminal, Manually Copy-Paste the Output to README.md)
-Run     : python b4_baselines_overfitting.py
+Run     : python b4_baseline_simplemodels_overfitting.py
 Note    : The TEST set is not used anywhere in this script.
 """
 
