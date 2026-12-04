@@ -67,8 +67,8 @@ def correlation_report(df):
     """
 
     corr = df[CORR_COLUMNS].corr()
-    print("Correlation Matrix:\n", corr.round(3).to_string())
-    print("\nPairs with |Correlation| > 0.9:")
+    print("\nCorrelation Matrix:\n", corr.round(3).to_string())
+    print("\nPairs with |Correlation| > 0.9 are:")
     for i, a in enumerate(CORR_COLUMNS):
         for b in CORR_COLUMNS[i + 1:]:
             if abs(corr.loc[a, b]) > 0.9:
@@ -87,7 +87,7 @@ def evaluate(model, X_test, y_test):
     """
 
     pred = model.predict(X_test)
-    return {"test_R2": round(r2_score(y_test, pred), 4),
+    return {"test_R²": round(r2_score(y_test, pred), 4),
             "MAE": round(mean_absolute_error(y_test, pred), 2),
             "RMSE": round(float(np.sqrt(mean_squared_error(y_test, pred))), 2)}
 
@@ -95,7 +95,7 @@ def evaluate(model, X_test, y_test):
 def fit_three_models(X_train, y_train, X_test, y_test):
     """Fit LinearRegression, Ridge and Lasso, Report their Scores, return the fitted models.
 
-    Ridge and Lasso choose alpha with GridSearchCV (cv=5, scoring="r2") on the
+    Ridge and Lasso choose alpha with GridSearchCV (cv=5, scoring="r²") on the
     training rows only.
 
     Returns:
@@ -115,14 +115,14 @@ def fit_three_models(X_train, y_train, X_test, y_test):
     models = {"LinearRegression": linear,
               "Ridge": searches["Ridge"].best_estimator_,
               "Lasso": searches["Lasso"].best_estimator_}
-    rows = {"LinearRegression": {"best_alpha": "-", "cv_R2": round(linear_cv, 4)}}
+    rows = {"LinearRegression": {"best_alpha": "-", "cv_R²": round(linear_cv, 4)}}
     for name, search in searches.items():
         rows[name] = {"best_alpha": search.best_params_["model__alpha"],
-                      "cv_R2": round(search.best_score_, 4)}
+                      "cv_R²": round(search.best_score_, 4)}
     for name, model in models.items():
         rows[name].update(evaluate(model, X_test, y_test))
 
-    print("\nSpend Model Results (Test Rows are 20% of Non-Churners):")
+    print("\n\nSpend Model Results (Test Rows are 20% of Non-Churners):")
     print(pd.DataFrame(rows).T.to_string())
     return models
 
@@ -142,7 +142,7 @@ def lasso_zero_report(models):
     print("\nCoefficients on Standardised Features:\n", coefs.to_string())
     lasso_coef = models["Lasso"].named_steps["model"].coef_
     zeros = [f for f, c in zip(SPEND_FEATURES, lasso_coef) if c == 0.0]
-    print("\nCoefficients exactly Zero in Lasso are :", zeros)
+    print("\n*** Coefficients exactly Zero in Lasso are :", zeros)
 
 
 # ======================================================================
@@ -172,10 +172,10 @@ def stability_experiment(X_train, y_train):
     print("\nStability of the hours_watched_per_week Coefficient over 5 Sub-Samples:")
     print("  LinearRegression Coefficients:", np.round(lin_coefs, 2))
     print("  Ridge(alpha=30)  Coefficients:", np.round(ridge_coefs, 2))
-    print(f"  Population Standard Deviation (ddof=0): Linear - {np.std(lin_coefs):.2f}"
-          f"  vs Ridge - {np.std(ridge_coefs):.2f}")
-    print(f"  Sample Standard Deviation     (ddof=1): Linear {np.std(lin_coefs, ddof=1):.2f}"
-          f"  vs Ridge - {np.std(ridge_coefs, ddof=1):.2f}")
+    print(f"  Population Standard Deviation (ddof=0): (Linear - {np.std(lin_coefs):.2f})"
+          f"  vs (Ridge - {np.std(ridge_coefs):.2f})")
+    print(f"  Sample Standard Deviation     (ddof=1): (Linear - {np.std(lin_coefs, ddof=1):.2f})"
+          f"  vs (Ridge - {np.std(ridge_coefs, ddof=1):.2f})")
 
 
 # ======================================================================
@@ -187,17 +187,18 @@ def main():
 
     print(f"===== PART-C,TASK-3: COLLINEARITY & REGRESSION MODELS WITH RIDGE & LASSO - REPORTS =====")
 
-    print("===== Task-3(a) : COLLINEARITY - REPORT =====")
+    print("\n\n===== Task-3(a) : COLLINEARITY - REPORT =====")
     correlation_report(subs)
 
+    print("\n\n===== Task-3(b) : THREE REGRESSION MODELS - REPORT =====")
+    # Filter for Non-Churners
     stayers = subs[subs["churned"] == 0]
     X, y = stayers[SPEND_FEATURES], stayers[SPEND_TARGET]
     assert X.notna().all().all() and y.notna().all(), "unexpected missing values"
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=0.2, random_state=RANDOM_STATE)
-    print(f"\nNon-Churners: {len(stayers)} | Train-Set: {len(X_train)} | Test-Set: {len(X_test)}")
-
-    print("\n\n===== Task-3(b) : THREE REGRESSION MODELS - REPORT =====")
+    print(f"\n*** Non-Churners Filtered Count: {len(stayers)}")
+    print(f"*** Non-Churners Split(test_size=0.2, random_state=42) Results are: ( Train-Set: {len(X_train)} rows | Test-Set: {len(X_test)} rows )")
     models = fit_three_models(X_train, y_train, X_test, y_test)
 
     print("\n\n===== Task-3(c) : LASSO REMOVES FEATURES WITH ZERO COEFFICIENTS - REPORT =====")
@@ -210,7 +211,7 @@ def main():
     print("\n\n===== Task-3 : Output of this Task =====\n")
     os.makedirs("outputs", exist_ok=True)
     joblib.dump(models["Ridge"], "outputs/ridge_spend_model.joblib")
-    print("\n***Output-Summary: Saved the results to 'outputs/ridge_spend_model.joblib'.")
+    print("***Output-Summary: Saved the results to 'outputs/ridge_spend_model.joblib'.")
 
 
 if __name__ == "__main__":

@@ -659,7 +659,6 @@ Bars for the Selected-Model(random_forest):
 
 
 **===== Task-1 : K-MEANS SWEEP - REPORT =====**
-
  | K | Inertia | Silhouette |
 |---:|---:|---:|
 | 2 | 3728.2 | 0.420 |
@@ -669,6 +668,10 @@ Bars for the Selected-Model(random_forest):
 | 6 | 1502.5 | 0.344 |
 | 7 | 1292.8 | 0.364 |
 | 8 | 1191.4 | 0.336 |
+
+**===== Task-1 : Conclusion Q&A =====**
+**Q**: Explain in two or three sentences why K=8 always has lower inertia than K=2, why K=2 has the best silhouette here, and why neither fact alone picks K.?
+**A**: Inertia is the total squared distance from each Subscriber to its nearest centre, so every extra centre can only bring points closer, which is why K=8 always scores lower than K=2 (it would reach Zero if K equalled the number of Subscribers). K=2 has the best silhouette (0.420) because the data separates into two broad groups cleanly, but two segments are too coarse for the business to act on. So Inertia alone always favours more Clusters and Silhouette alone favours the coarsest split, and I chose K using the elbow, the Silhouette scores and how usable each segment is.
 
 
 **===== Task-2 : SEGMENTS-(PROFILES, NAMES & RECOMMENDED ACTIONS) FOR FINAL-K = 4 - REPORTS =====**
@@ -695,7 +698,7 @@ Bars for the Selected-Model(random_forest):
   At-Risk Newcomers: Act First: Onboarding Calls, Auto-Renew set-up and Retention offers.
 
 
-**===== Task-2 : ASSIGN a NEW SUBSCRIBER - REPORT =====**
+**===== Task-2 : ASSIGN a NEW SUBSCRIBER By HAND - REPORT =====**
 
 New Subscriber Values before Scaled: --> [Tenure - 4 Months, Hours Watched - 15 h/week, Monthly Recharge - INR 520]
 New Subscriber Values after Scaled: --> [-1.206 -0.323 -0.143]
@@ -721,12 +724,139 @@ For SELECTED-FINAL-K = 4, Hand Computation and kmeans.predict agree
 ## (PART-C, TASK-3) - COLLINEARITY, SPEND MODEL WITH RIDGE & LASSO
 
 
+**===== PART-C,TASK-3: COLLINEARITY & REGRESSION MODELS WITH RIDGE & LASSO - REPORTS =====**
+
+
+**===== Task-3(a) : COLLINEARITY - REPORT =====**
+
+**Correlation Matrix:**
+| Feature | hours_watched_per_week | hd_hours_per_week | sports_hours_per_week | channels_watched |
+|---|---:|---:|---:|---:|
+| hours_watched_per_week | 1.000 | 0.979 | 0.947 | 0.938 |
+| hd_hours_per_week | 0.979 | 1.000 | 0.927 | 0.921 |
+| sports_hours_per_week | 0.947 | 0.927 | 1.000 | 0.891 |
+| channels_watched | 0.938 | 0.921 | 0.891 | 1.000 |
+
+**Pairs with |Correlation| > 0.9 are:**
+  (hours_watched_per_week) <-> (hd_hours_per_week): 0.979
+  (hours_watched_per_week) <-> (sports_hours_per_week): 0.947
+  (hours_watched_per_week) <-> (channels_watched): 0.938
+  (hd_hours_per_week) <-> (sports_hours_per_week): 0.927
+  (hd_hours_per_week) <-> (channels_watched): 0.921
+
+
+**===== Task-3(b) : THREE REGRESSION MODELS - REPORT =====**
+
+*** **Non-Churners Filtered Count:** 1886
+*** **Non-Churners Split(test_size=0.2, random_state=42) Results are:** ( Train-Set: 1508 rows | Test-Set: 378 rows )
+
+
+**Spend Model Results (Test Rows are 20% of Non-Churners):**
+| Model | best_alpha | cv_R² | test_R² | MAE | RMSE |
+|---|---:|---:|---:|---:|---:|
+| LinearRegression | - | 0.9941 | 0.993 | 20.16 | 24.7 |
+| Ridge | 0.01 | 0.9941 | 0.993 | 20.16 | 24.7 |
+| Lasso | 0.1 | 0.9941 | 0.993 | 20.11 | 24.65 |
+
+
+**===== Task-3(c) : LASSO REMOVES FEATURES WITH ZERO COEFFICIENTS - REPORT =====**
+
+**Coefficients on Standardised Features:**
+| Feature | LinearRegression | Ridge | Lasso |
+|---|---:|---:|---:|
+| monthly_recharge_inr | 269.902 | 269.898 | 269.600 |
+| tenure_months | 0.008 | 0.008 | 0.000 |
+| hours_watched_per_week | -5.194 | -5.182 | -0.000 |
+| hd_hours_per_week | 33.833 | 33.826 | 30.980 |
+| sports_hours_per_week | 25.160 | 25.158 | 23.867 |
+| channels_watched | 0.981 | 0.981 | 0.000 |
+| support_calls_90d | -1.026 | -1.026 | -0.931 |
+
+*** **Coefficients exactly Zero in Lasso are :** ['tenure_months', 'hours_watched_per_week', 'channels_watched']
+
+**Q**: Explain in two sentences why a correlated, redundant feature is the one Lasso drops?
+**A**: Hours watched, HD hours, sports hours and channels watched all carry almost the same information, so once one of them is in the model the others add very little extra. Lasso charges a penalty for every non-zero coefficient, so it keeps one of the group and shrinks the redundant ones to exactly zero, because they can no longer pay for themselves.
+
+
+**===== Task-3(d) : STABILITY EXPERIMENT - REPORT =====**
+
+**Stability of the hours_watched_per_week Coefficient over 5 Sub-Samples:**
+  LinearRegression Coefficients: [-5.73 -1.71 -4.84 -7.74 -4.73]
+  Ridge(alpha=30)  Coefficients: [13.26 15.55 13.58 13.02 13.79]
+  Population Standard Deviation (ddof=0): (Linear - 1.95)  vs (Ridge - 0.90)
+  Sample Standard Deviation     (ddof=1): (Linear - 2.17)  vs (Ridge - 1.00)
+
+**Q**: Explain what this says about trusting individual coefficients when features are correlated.?
+**A**: When features are strongly correlated, the model can shift credit between them from one sample to the next, so the hours coefficient from plain linear regression swung a lot across the five subsamples (spread about 1.95), while Ridge kept it much steadier (about 0.90). So a Single Coefficient shouldn't be read as "The Effect of this Feature" when correlated neighbours exist, even though the predictions themselves stay accurate.
+
+**===== Task-3 : Output of this Task =====**
+
+**Output-Summary:** Saved the results to 'outputs/ridge_spend_model.joblib'.
 
 
 
 ## (PART-C, TASK-4) - REVENUE AT RISK
 
+
+**===== PART-C,TASK-4: REVENUE AT RISK - REPORTS =====**
+
+
+**===== Task-4: COMPUTE 'REVENUE-AT-RISK' - REPORT =====**
+
+ *** **Info:** For all the 480 Test-Subscribers, Predicted next-cycle recharge with the best Ridge Pipeline and Computed 'Revenue-at-Risk(INR)' Successfully.
+
+**Top-15 'Highest - Revenue-at-Risk' Subscribers List:**   
+| subscriber_id | churn_probability | predicted_next_recharge_inr | revenue_at_risk_inr | segment_name | churned |
+|---|---:|---:|---:|---|---:|
+| TP00798 | 0.817617 | 973.55 | 795.99 | Premium Loyalists | 1 |
+| TP02346 | 0.727023 | 1012.06 | 735.79 | Premium Loyalists | 1 |
+| TP02228 | 0.582773 | 1194.10 | 695.89 | Premium Loyalists | 1 |
+| TP00923 | 0.531902 | 1298.76 | 690.81 | Premium Loyalists | 1 |
+| TP00986 | 0.704551 | 908.66 | 640.20 | At-Risk Newcomers | 1 |
+| TP00453 | 0.575806 | 1037.07 | 597.15 | At-Risk Newcomers | 1 |
+| TP00061 | 0.688686 | 866.39 | 596.67 | At-Risk Newcomers | 1 |
+| TP01620 | 0.653276 | 893.39 | 583.63 | At-Risk Newcomers | 1 |
+| TP00188 | 0.657227 | 784.09 | 515.33 | Core Family Viewers | 1 |
+| TP02317 | 0.442878 | 1116.04 | 494.27 | Premium Loyalists | 1 |
+| TP01548 | 0.366243 | 1320.75 | 483.72 | Premium Loyalists | 0 |
+| TP01015 | 0.402137 | 1195.13 | 480.61 | Premium Loyalists | 0 |
+| TP00834 | 0.651290 | 726.82 | 473.37 | At-Risk Newcomers | 1 |
+| TP00447 | 0.443485 | 1059.25 | 469.76 | At-Risk Newcomers | 0 |
+| TP02113 | 0.745417 | 621.59 | 463.34 | Core Family Viewers | 1 |
+
+
+**===== Task-4: SUM OF 'REVENUE AT RISK' & ACTUAL CHURNED - REPORT =====**
+
+*** Sum of 'Revenue at Risk' (Top-15): INR 8,716.53
+*** Of these Top-15 Subscribers, Actual Churned Subscibers are: 12  (Base Rate in the Test-Set is about 21%)
+*** Assertion Status: Set-Bar Met - Atleast 12 of the 15 are Churned
+
+
+**===== Task-4 : Output of this Task =====**
+
+***Output-Summary: Saved the Top-15 'Highest - Revenue-at-Risk' Subscribers List to 'outputs/retention_priority.csv'
+
+
+
 # PART-D
+
+
+## (PART-D, TASK-1) - A RELIABLE CLIENT FOR THE CHAT API
+
+
+
+## (PART-D, TASK-2) - PROMPT DESIGNN & FEW-SHOT CLASSIFICATION
+
+
+
+## (PART-D, TASK-3) - VALIDATED STRUCTURED EXTRACTION WITH RETRY & GRACEFUL FAILURE
+
+
+
+## (PART-D, TASK-4) - RETRIEVAL-AUGMENTED POLICY ASSISTANT
+
+
+## (PART-D, TASK-5) - THE RETENTION COPILOT
 
 
 

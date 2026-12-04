@@ -71,7 +71,7 @@ def main():
 
     print(f"===== PART-B,TASK-7: EXPLAIN, PERSIST AND SCORE - REPORTS =====")
 
-    # ---- (a) Explanations
+    # -- (a) Explanations --
     print(f"\n===== Task-7.(a) : EXPLANATIONS - REPORT =====\n")
     print("Top 5 Random-Forest Feature-Importances:")
     print(top_forest_features(models["random_forest"]).to_string())
@@ -82,7 +82,7 @@ def main():
         print(f"{name:<28} {coefs[name]:+.2f}")
 
 
-    # ---- (b) Persist and Prove an exact reload
+    # --- (b) Persist and Prove an Exact Reload --
     print(f"\n\n===== Task-7.(b) : PERSIST AND RELOAD - REPORT =====")
     pipeline = models[selected]
     joblib.dump(pipeline, "outputs/churn_model.joblib")
@@ -94,7 +94,7 @@ def main():
     assert same_labels and same_proba
 
 
-    # ---- (c) Test Scores for Part-C
+    # -- (c) Test Scores for Part-C --
     print(f"\n\n===== Task-7.(c) : TEST SCORES - REPORT =====")
     scores = pd.DataFrame({
         "subscriber_id": test_df["subscriber_id"].to_numpy(),

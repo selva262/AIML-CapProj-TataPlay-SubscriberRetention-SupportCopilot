@@ -1,10 +1,10 @@
 """
 c1_c2_Kmeans_segments_profile_name_assign.py  --  Part-C, Task-1 and Task-2: K-means Segments
 ==============================================================================================
-Purpose : Task 1 - Fit K-means for K = 2..8 on tenure, weekly hours and monthly
-                   recharge (standardised) and tabulate inertia and silhouette.
-          Task 2 - Fit the chosen K, Profile and Name each Segment, assign a
-                   new Subscriber BY HAND and confirm kmeans.predict agrees,
+Purpose : Task 1 - Fit K-means for K = 2..8 on Tenure, Weekly Hours and Monthly
+                   Recharge(Standardised) and Tabulate Inertia and Silhouette.
+          Task 2 - Fit the chosen K, Profile and Name each Segment, Assign a
+                   New Subscriber BY HAND and confirm kmeans.predict agrees,
                    then Write outputs/segments.csv.
 Reads   : data/clean/subscribers.csv
 Writes  : outputs/segments.csv  (subscriber_id, segment_id, segment_name)

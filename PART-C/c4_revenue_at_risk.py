@@ -62,25 +62,28 @@ def main():
 
     print(f"===== PART-C,TASK-4: REVENUE AT RISK - REPORTS =====")
 
+    print("\n\n===== Task-4: COMPUTE 'REVENUE-AT-RISK' - REPORT =====")
     table = build_priority_table()
+    print("\n *** Info: For all the 480 Test-Subscribers, Predicted next-cycle recharge with the best Ridge Pipeline and Computed 'Revenue-at-Risk(INR)' Successfully.")
     top = table.head(TOP_N)[["subscriber_id", "churn_probability",
                              "predicted_next_recharge_inr", "revenue_at_risk_inr",
                              "segment_name", "churned"]]
+    print("\nTop-15 'Highest - Revenue-at-Risk' Subscribers List:")
+    print(top.to_string(index=False))
 
+    print("\n\n===== Task-4: SUM OF 'REVENUE AT RISK' & ACTUAL CHURNED - REPORT =====")
+    print(f"\n*** Sum of 'Revenue at Risk' (Top-{TOP_N}): INR {top['revenue_at_risk_inr'].sum():,.2f}")
+    print(f"*** Of these Top-{TOP_N} Subscribers, Actual Churned Subscibers are: {int(top['churned'].sum())}"
+              f"  (Base Rate in the Test-Set is about 21%)")
+    assert int(top["churned"].sum()) >= 12, "Bar not met: at least 12 of 15 must have churned"
+    print("*** Assertion Status: Set-Bar Met - Atleast 12 of the 15 are Churned")
     
-    print("\n\n===== Task-3 : Output of this Task =====\n")
-
+    print("\n\n===== Task-4 : Output of this Task =====")
     os.makedirs("outputs", exist_ok=True)
     top.to_csv("outputs/retention_priority.csv", index=False)
-    print("\n***Output-Summary: Saved the results to 'outputs/retention_priority.csv'.")
+    print("\n***Output-Summary: Saved the Top-15 'Highest - Revenue-at-Risk' Subscribers List to 'outputs/retention_priority.csv'.")
 
-    print(top.to_string(index=False))
-    print(f"\nSum of Revenue at Risk (top {TOP_N}): INR {top['revenue_at_risk_inr'].sum():,.2f}")
-    print(f"Of these {TOP_N}, Actually Churned: {int(top['churned'].sum())}"
-          f"  (Base Rate in the Test-Set is about 21%)")
-    assert int(top["churned"].sum()) >= 9, "Bar not met: at least 9 of 15 must have churned"
-    print("Bar Met: Atleast 9 of the 15 Churned")
-
+    
 
 if __name__ == "__main__":
     main()
