@@ -41,8 +41,8 @@ def demo_error_codes():
     mock_llm.reset()
     wrong_url = mock_llm.post("https://example.com/wrong",
                               headers={"Authorization": "Bearer test"}, json=payload)
-    print(f"No Authorization Header - Status Code -> {no_auth.status_code}",
-          f"Wrong URL - Status Code -> {wrong_url.status_code}")
+    print(f"1. No Authorization Header - Status Code --> {no_auth.status_code}")
+    print(f"\n2. Wrong URL - Status Code --> {wrong_url.status_code}")
 
 
 def demo_length():
@@ -50,8 +50,8 @@ def demo_length():
 
     mock_llm.reset()
     out = llm_client.call_llm_detailed(SIMPLE, max_tokens=3)
-    print(f"max_tokens=3 -> finish_reason: {out['finish_reason']}", 
-          f"Text: {repr(out['text'])}")
+    print(f"\n1. max_tokens=3 --> finish_reason: {out['finish_reason']}") 
+    print(f"\n2. Text: {repr(out['text'])}")
 
 
 def demo_no_memory():
@@ -68,8 +68,8 @@ def demo_no_memory():
         {"role": "assistant", "content": "Nice to meet you, Asha."},
         question,
     ])
-    print(f"(i) Asking Question Alone       -> {alone}")
-    print(f"(ii) With the Earlier Turn -> {with_history}")
+    print(f"1. Asking Question 'What is my name?' alone without Earlier Turn Response provides Output as --> {alone}")
+    print(f"\n2. Sending Earlier Turn Response 'My name is Asha.' plus an Assistant Reply in the Same Message provides Output as --> {with_history}")
 
 
 def demo_rate_limit():
@@ -79,31 +79,31 @@ def demo_rate_limit():
     llm_client.reset_stats()
     for _ in range(30):
         llm_client.call_llm(SIMPLE)
-    print(f"(i) Simple Calls Requested: 30", 
-          f"(ii) Rate-Limits Recovered: {llm_client.STATS['rate_limited']}",
-          f"(iii) Total Calls to Post(): {mock_llm._state['calls']}")
+    print(f"1. Simple Calls Requested: 30") 
+    print(f"\n2. Rate-Limits Recovered: {llm_client.STATS['rate_limited']}")
+    print(f"\n3. Total Calls to Post(): {mock_llm._state['calls']}")
 
 
 
 def main():
     """Run the Four Demonstrations in Order."""
 
-    print(f"===== PART-D,TASK-1: 'RELIABILE CLIENT FOR CHAT API' DEMONSTRATION - REPORTS =====")
+    print(f"===== PART-D - TASK-1 : 'RELIABILE CLIENT FOR CHAT API' DEMONSTRATION - REPORTS =====")
 
     # -- (a) Error Codes - Demo --
-    print(f"\n===== Task-1.(a) : 'ERROR CODES' DEMO - REPORT =====\n")
+    print(f"\n\n===== Task-1.(a) : 'ERROR CODES' DEMO - REPORT =====\n")
     demo_error_codes()
 
-    # -- (b) Length - Demo --
-    print(f"\n===== Task-1.(b) : 'MODEL'S RESPONSE(REPLY) TEXT LENGTH' DEMO - REPORT =====\n")
+    # -- (b) Response Length - Demo --
+    print(f"\n\n===== Task-1.(b) : 'MODEL'S RESPONSE(REPLY) TEXT LENGTH' DEMO - REPORT =====\n")
     demo_length()
 
     # -- (c) No Memory - Demo --
-    print(f"\n===== Task-1.(c) : 'NO MEMORY FOR MODEL' DEMO - REPORT =====\n")
+    print(f"\n\n===== Task-1.(c) : 'NO MEMORY FOR MODEL' DEMO - REPORT =====\n")
     demo_no_memory()
 
     # -- (d) Rate Limit - Demo --
-    print(f"\n===== Task-1.(d) : 'RATE LIMITED RESPONSES' DEMO - REPORT =====\n")
+    print(f"\n\n===== Task-1.(d) : 'RATE LIMITED RESPONSES' DEMO - REPORT =====\n")
     demo_rate_limit()
 
 

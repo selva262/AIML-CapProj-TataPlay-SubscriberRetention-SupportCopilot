@@ -844,9 +844,84 @@ For SELECTED-FINAL-K = 4, Hand Computation and kmeans.predict agree
 ## (PART-D, TASK-1) - A RELIABLE CLIENT FOR THE CHAT API
 
 
+**===== PART-D - TASK-1 : 'RELIABILE CLIENT FOR CHAT API' DEMONSTRATION - REPORTS =====**
+
+
+**===== Task-1.(a) : 'ERROR CODES' DEMO - REPORT =====**
+
+1. No Authorization Header - Status Code --> 401
+
+2. Wrong URL - Status Code --> 404
+
+
+**===== Task-1.(b) : 'MODEL'S RESPONSE(REPLY) TEXT LENGTH' DEMO - REPORT =====**
+
+*** [llm_client] Note: Reply was Cut-Off (finish_reason='length')
+
+1. max_tokens=3 --> finish_reason: length
+
+2. Text: 'I am'
+
+
+**===== Task-1.(c) : 'NO MEMORY FOR MODEL' DEMO - REPORT =====**
+
+1. Asking Question 'What is my name?' alone without Earlier Turn Response provides Output as --> I do not know your name.
+
+2. Sending Earlier Turn Response 'My name is Asha.' plus an Assistant Reply in the Same Message provides Output as --> Your name is Asha.
+
+
+**===== Task-1.(d) : 'RATE LIMITED RESPONSES' DEMO - REPORT =====**
+
+1. Simple Calls Requested: 30
+
+2. Rate-Limits Recovered: 3
+
+3. Total Calls to Post(): 33
+
 
 ## (PART-D, TASK-2) - PROMPT DESIGNN & FEW-SHOT CLASSIFICATION
 
+**===== PART-D - TASK-2 : PROMPT DESIGN & FEW-SHOT CLASSIFICATION - REPORTS =====**
+
+
+**===== Task-2.(a) : LOAD AND PREPARE THE DATA - REPORT =====**
+
+**Readable Tickets Count:** 146
+
+
+**===== Task-2.(b) : SCORE EACH PROMPT (VALID LABELS, ACCURACY, RATE LIMITS RECOVERED) - REPORT =====**
+
+Weak       Prompt --> Valid Labels: 0/146 | Correct(Accuracy against true_category Labels): 0/0 (0.00%) | Rate-Limits Recovered: 18
+Zero-Shot  Prompt --> Valid Labels: 146/146 | Correct(Accuracy against true_category Labels): 123/146 (84.25%) | Rate-Limits Recovered: 18
+Few-Shot   Prompt --> Valid Labels: 146/146 | Correct(Accuracy against true_category Labels): 142/146 (97.26%) | Rate-Limits Recovered: 18
+
+
+**===== Task-2.(c) : SAVE THE RESULTS TO FILE - REPORT =====**
+
+***Output-Summary: Saved the results to outputs/ticket_classification.csv. No.of Rows: 146 rows
+
+
+**===== Task-2.(d) : SHOW THE 4 TICKETS THAT FEW-SHOT STILL GETS WRONG - REPORT =====**
+
+No. of Tickets, the Few-Shot Prompt still gets Wrong: 4
+
+| Ticket ID | Actual(true)_Category | Predicted_Category | User Input in Ticket |
+| :--- | :--- | :--- | :--- |
+| T0041 | plan_change | billing | Subscriber ID TP01253. My last recharge went through fine, now I want to move to the Premium plan. |
+| T0094 | cancellation | signal | I want to cancel my subscription because the picture keeps freezing. |
+| T0110 | signal | cancellation | Subscriber ID TP00447. I do not want to cancel, but there is no signal since last night. |
+| T0136 | signal | cancellation | Subscriber ID TP02248. I do not want to cancel, but there is no signal since last night. Please help. |
+
+
+**===== Task-2.(e) : Q & A - REPORT =====**
+
+**Q1**: Name what they(all the 4 Tickets) have in common (reference: each mentions two intents) and propose in two sentences how you would fix them?
+**A1**: 
+All 4 Tickets(Share/Have in Common) - All Four Tickets mention two intents, such as a customer asking to cancel while also complaining about the picture freezing. The classifier ends up following whichever keywords it matches first instead of what the customer actually wants.
+Fix - I would add a few mixed tickets to the examples, each labelled with the customer's main request, and add a line to the prompt saying that when two issues appear, the label should be the action being asked for. If the desk wants both topics visible, the model could also return a primary and a secondary label.
+
+**Q2**: Say in two sentences when chain-of-thought prompting would be worth its extra token cost and why it is not needed here?
+**A2**: Step-by-step reasoning is worth the extra tokens when an answer depends on several linked steps, such as calculations, multi-condition rules or unclear cases where evidence has to be weighed. Here the label follows from a few keywords and the few-shot prompt already reaches about 97%, so a one-word answer is enough and reasoning would only add cost.
 
 
 ## (PART-D, TASK-3) - VALIDATED STRUCTURED EXTRACTION WITH RETRY & GRACEFUL FAILURE
@@ -854,6 +929,7 @@ For SELECTED-FINAL-K = 4, Hand Computation and kmeans.predict agree
 
 
 ## (PART-D, TASK-4) - RETRIEVAL-AUGMENTED POLICY ASSISTANT
+
 
 
 ## (PART-D, TASK-5) - THE RETENTION COPILOT

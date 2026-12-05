@@ -38,11 +38,11 @@ ROLE_MAP = {"system": "system", "human": "user", "ai": "assistant"}
 WEAK_PROMPT = "TICKET CLASSIFIER. Classify the ticket."
 
 ZERO_SHOT_PROMPT = (
-    "TICKET CLASSIFIER. You are a support-desk assistant for a satellite TV and "
-    "Broadband Company. Your task is to classify each customer message into exactly "
-    "One Category. The allowed labels are: billing, signal, plan_change, cancellation. "
-    "Respond with only the label, in lower case, and nothing else. "
-    "Do not create any new labels."
+    "TICKET CLASSIFIER. You are a Support-Desk Assistant for a Satellite TV and Broadband Company. "
+    "Your Task is to Classify each Customer message into exactly One Category. "
+    "The allowed Labels are: billing, signal, plan_change, cancellation. "
+    "Respond with only the Label, in Lower case, and Nothing else. "
+    "Do not Create any New Labels."
 )
 
 
@@ -69,7 +69,7 @@ def build_few_shot_prompt(examples):
 # 3. LLM CALLS AND CHAIN
 # =====================================================================
 def llm_step(prompt_value):
-    """Turn a LangChain prompt value into API messages, call the model, return its text.
+    """Turn a LangChain Prompt value into API Messages, Call the Model, return its text.
 
     Each LangChain Message has .type ("system", "human" or "ai") and
     .content; the API wants the Roles "system", "user" and "assistant".
@@ -134,47 +134,63 @@ def score(name, outputs, tickets, recovered):
 
     valid = sum(o in LABELS for o in outputs)
     correct = sum(o == t for o, t in zip(outputs, tickets["true_category"]))
-    print(f"{name:<10} Valid Labels {valid}/{len(outputs)} | "
-          f"Correct {correct} ({correct / len(outputs) * 100:.2f}%) | "
-          f"Rate Limits Recovered {recovered}")
+    print(f"{name:<10}Prompt --> Valid Labels: {valid}/{len(outputs)} | "
+          f"Correct(Accuracy against true_category Labels): {correct}/{valid} ({correct / len(outputs) * 100:.2f}%) | "
+          f"Rate-Limits Recovered: {recovered}")
 
 
 # =====================================================================
 # 5. MAIN
 # ====================================================================
 def main():
-    """Run the three prompts, print the comparison and write the CSV."""
+    """Run the Three Prompts, Print the Comparison and Write the CSV."""
 
+    print(f"===== PART-D - TASK-2 : PROMPT DESIGN & FEW-SHOT CLASSIFICATION - REPORTS =====")
+
+    
+    # -- (a) Load and Prepare the Data --
+    print(f"\n\n===== Task-2.(a) : LOAD AND PREPARE THE DATA - REPORT =====\n")
     tickets = pd.read_csv("data/raw/tickets.csv")
     tickets = tickets[tickets["text"].str.strip() != "..."].reset_index(drop=True)
-    print("Readable Tickets:", len(tickets))                       # expect 146
+    print("Readable Tickets Count:", len(tickets))                       # expect 146
 
     examples = pd.read_csv("data/raw/few_shot_examples.csv")
     chain = build_chain()
 
+
+    # -- (b.1) Run the Three Prompts (Weak, Zero-Shot, Few-Shot) --
     weak, rl_weak = classify_all(chain, WEAK_PROMPT, tickets)
     zero, rl_zero = classify_all(chain, ZERO_SHOT_PROMPT, tickets)
     few, rl_few = classify_all(chain, build_few_shot_prompt(examples), tickets)
 
+
+    # -- (b.2) Score each Prompt (Valid Labels, Accuracy, Rate Limits Recovered) --
+    print(f"\n\n===== Task-2.(b) : SCORE EACH PROMPT (VALID LABELS, ACCURACY, RATE LIMITS RECOVERED) - REPORT =====")
     print()
     score("Weak", weak, tickets, rl_weak)
     score("Zero-Shot", zero, tickets, rl_zero)
     score("Few-Shot", few, tickets, rl_few)
 
+
+    # -- (c) Save the Results to File --
+    print("\n\n===== Task-2.(c) : SAVE THE RESULTS TO FILE - REPORT =====")
     result = pd.DataFrame({"ticket_id": tickets["ticket_id"],
                            "true_category": tickets["true_category"],
                            "zero_shot": zero, "few_shot": few})
     os.makedirs("outputs", exist_ok=True)
     result.to_csv("outputs/ticket_classification.csv", index=False)
-    print("\nsaved outputs/ticket_classification.csv:", len(result), "rows")
+    print(f"\n***Output-Summary: Saved the results to outputs/ticket_classification.csv. No.of Rows: {len(result)} rows")
 
+
+    # -- (d) Show the 4 Tickets Few-Shot still gets Wrong --
+    print("\n\n===== Task-2.(d) : SHOW THE 4 TICKETS THAT FEW-SHOT STILL GETS WRONG - REPORT =====")
     wrong = result[result["few_shot"] != result["true_category"]]
-    print(f"\nTickets the Few-Shot Prompt still gets Wrong: {len(wrong)}")
+    print(f"\nNo. of Tickets, the Few-Shot Prompt still gets Wrong: {len(wrong)}\n")
     texts = tickets.set_index("ticket_id")["text"]
     for row in wrong.itertuples():
-        print(f"  {row.ticket_id} | true={row.true_category} | predicted={row.few_shot}")
-        print(f"     {texts[row.ticket_id]}")
+        print(f"  {row.ticket_id} | true={row.true_category} | predicted={row.few_shot} | {texts[row.ticket_id]}")
 
+    
 
 if __name__ == "__main__":
     main()

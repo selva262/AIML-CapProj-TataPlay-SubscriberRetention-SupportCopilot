@@ -120,8 +120,11 @@ def call_llm_detailed(messages, temperature=0.0, max_tokens=300):
     live = _is_live()
     headers = {"Authorization": f"Bearer {_api_key(live)}",
                "Content-Type": "application/json"}
-    payload = {"model": MODEL, "messages": messages,
-               "temperature": temperature, "max_tokens": max_tokens}
+    payload = {"model": MODEL, 
+               "messages": messages,
+               "temperature": temperature, 
+               "max_tokens": max_tokens
+               }
 
     for n in range(MAX_RETRIES + 1):                     # attempt 0 + up to 3 retries
         resp = _send(headers, payload, live)
@@ -131,7 +134,7 @@ def call_llm_detailed(messages, temperature=0.0, max_tokens=300):
             finish = choice.get("finish_reason")
             if finish == "length":
                 STATS["truncated"] += 1
-                print(f"[llm_client] Note: Reply was Cut-Off (finish_reason='length')")
+                print(f"*** [llm_client] Note: Reply was Cut-Off (finish_reason='length')")
             return {"text": choice["message"]["content"], "finish_reason": finish}
 
         if resp.status_code == 429:
