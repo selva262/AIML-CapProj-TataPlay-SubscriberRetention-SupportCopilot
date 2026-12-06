@@ -1,5 +1,5 @@
 """
-d2_ticket_classifier.py  --  Part-D, Task-2: Prompt Design and Few-Shot Classification
+d2_prompt_design_ticket_classifier.py  --  Part-D, Task-2: Prompt Design and Few-Shot Classification
 =======================================================================================
 Purpose : Classify the 146 readable Tickets with Three System Prompts
           (Weak, Strong Zero-Shot, Few-Shot) using a LangChain --> "Chain
@@ -8,7 +8,7 @@ Purpose : Classify the 146 readable Tickets with Three System Prompts
 Reads   : data/raw/tickets.csv, data/raw/few_shot_examples.csv
 Writes  : outputs/ticket_classification.csv
           (ticket_id, true_category, zero_shot, few_shot)
-Run     : python PART-D/d2_ticket_classifier.py
+Run     : python PART-D/d2_prompt_design_ticket_classifier.py
 """
 
 
@@ -19,6 +19,7 @@ from pathlib import Path
 import pandas as pd
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
+
 
 # --- Make the Project Root Importable and the Working Directory ---
 ROOT = Path(__file__).resolve().parent.parent
@@ -147,7 +148,7 @@ def main():
 
     print(f"===== PART-D - TASK-2 : PROMPT DESIGN & FEW-SHOT CLASSIFICATION - REPORTS =====")
 
-    
+
     # -- (a) Load and Prepare the Data --
     print(f"\n\n===== Task-2.(a) : LOAD AND PREPARE THE DATA - REPORT =====\n")
     tickets = pd.read_csv("data/raw/tickets.csv")

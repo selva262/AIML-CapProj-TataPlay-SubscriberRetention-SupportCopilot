@@ -1,5 +1,5 @@
 """
-d3_ticket_extraction.py  --  Part-D, Task-3: Validated Extraction with Retry
+d3_validate_ticket_structured_extraction.py  --  Part-D, Task-3: Validated Extraction with Retry
 ============================================================================
 Purpose : Turn each of the 150 Tickets into a Validated TicketRecord.
           1. Show what Pydantic does with Three Hand-Made inputs.
@@ -12,7 +12,7 @@ Purpose : Turn each of the 150 Tickets into a Validated TicketRecord.
 Reads   : data/raw/tickets.csv
 Writes  : outputs/ticket_extractions.jsonl
           (ticket_id, status, attempts, record or null)
-Run     : python PART-D/d3_ticket_extraction.py
+Run     : python PART-D/d3_validate_ticket_structured_extraction.py
 """
 
 

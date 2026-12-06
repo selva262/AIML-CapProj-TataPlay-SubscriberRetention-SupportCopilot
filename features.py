@@ -23,6 +23,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
+
 # =============================================================================
 # 1. BASIC CONFIGURATION
 # =============================================================================
@@ -85,13 +86,14 @@ def compute_recharge_features(subs, rech, snapshot=SNAPSHOT):
 
     # Add the Three Features to the Subscribers Table
     out = subs.copy()
-    # Fill Missing Counts with 0 and Convert to int
     out["n_success_6m"] = out["subscriber_id"].map(n_success).fillna(0).astype(int)
     out["n_failed_6m"] = out["subscriber_id"].map(n_failed).fillna(0).astype(int)
-    out["recency_days"] = (snapshot - out["subscriber_id"].map(last_success)).dt.days
-    # recency_days is NaN if the Subscriber has no Successful Recharge
-    # recency_days is the difference between the Snapshot and the Last Successful Recharge Date
-    # The Result is a Timedelta, so we take the .dt.days to get an Integer number of days.
+
+    # Reindex keeps the datetime type even when the lookup is empty (a subscriber with no successful recharge); 
+    # .map() would try to cast it to Float and Fail.
+    last_dates = pd.to_datetime(
+        pd.Series(last_success.reindex(out["subscriber_id"]).to_numpy(), index=out.index))
+    out["recency_days"] = (snapshot - last_dates).dt.days
     return out
 
 

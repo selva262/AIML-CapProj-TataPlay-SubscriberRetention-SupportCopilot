@@ -1,12 +1,12 @@
 """
-rag.py  --  Retrieval-augmented policy assistant (shared module)
+rag.py  --  Retrieval-augmented policy assistant (Shared Module)
 ================================================================
 Used by : PART-D/d4_rag_eval.py and (Later) PART-D/copilot.py.
 Purpose : Chunk the Policy Files, Embed and Store them in ChromaDB (Cosine
           distance), Retrieve the Closest Chunks, and Answer Questions using
           only the Retrieved Context.
 Reads   : data/policies/*.txt
-Writes  : nothing
+Writes  : Nothing
 Note    : Run from the Project Root (Scripts chdir there) so the relative
           path data/policies works.
 """
@@ -99,18 +99,19 @@ def get_embedding_function():
     ONNXMiniLM_L6_V2, which runs the same model without PyTorch. Set the
     environment variable EMBEDDER=onnx to force the ONNX version.
     """
+    
     if _STATE["embedder"] is None:
         if os.environ.get("EMBEDDER", "").strip().lower() != "onnx":
             try:
                 _STATE["embedder"] = embedding_functions.SentenceTransformerEmbeddingFunction(
                     model_name="all-MiniLM-L6-v2")
-                _STATE["embedder_name"] = "SentenceTransformerEmbeddingFunction (all-MiniLM-L6-v2)"
+                _STATE["embedder_name"] = "SentenceTransformerEmbeddingFunction(model_name='all-MiniLM-L6-v2')"
             except Exception as err:
-                print("[rag] sentence-transformers unavailable "
-                      f"({str(err)[:80]}); Using Chroma's ONNXMiniLM_L6_V2 instead")
+                print("[RAG] Sentence-Transformers Unavailable. "
+                      f"({str(err)[:80]}); So using Chroma's ONNXMiniLM_L6_V2 instead.")
         if _STATE["embedder"] is None:
             _STATE["embedder"] = embedding_functions.ONNXMiniLM_L6_V2()
-            _STATE["embedder_name"] = "ONNXMiniLM_L6_V2 (Chroma built-in, same model)"
+            _STATE["embedder_name"] = "ONNXMiniLM_L6_V2 (Chroma built-in, Same Model)"
     return _STATE["embedder"], _STATE["embedder_name"]
 
 

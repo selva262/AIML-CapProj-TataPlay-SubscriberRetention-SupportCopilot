@@ -879,6 +879,11 @@ For SELECTED-FINAL-K = 4, Hand Computation and kmeans.predict agree
 3. Total Calls to Post(): 33
 
 
+**===== Task-1.(e) : IMP NOTE - REPORT =====**
+
+**'LLM_MODE=live' Note**: By default the client calls the offline mock, so no key, account or network is needed. To use a real endpoint, set LLM_MODE=live and put the key in the LLM_API_KEY environment variable and llm_client.py reads only real environment variables, and it doesn't load .env by itself (the brief's allowed libraries don't include a .env loader). If you want to keep the key in .env anyway, add one sentence: ".env is listed in .gitignore so a key can never be committed". The key is never written in the code . No live call is made anywhere in this project's grading path.
+
+
 ## (PART-D, TASK-2) - PROMPT DESIGNN & FEW-SHOT CLASSIFICATION
 
 **===== PART-D - TASK-2 : PROMPT DESIGN & FEW-SHOT CLASSIFICATION - REPORTS =====**
@@ -926,17 +931,203 @@ Fix - I would add a few mixed tickets to the examples, each labelled with the cu
 
 ## (PART-D, TASK-3) - VALIDATED STRUCTURED EXTRACTION WITH RETRY & GRACEFUL FAILURE
 
+**===== PART-D - TASK-3 : VALIDATED STRUCTURED EXTRACTION WITH RETRY AND GRACEFUL FAILURE - REPORTS =====**
+
+
+**===== Task-3.(a) : SHOW(WITH THREE HAND-MADE INPUTS) WHAT PYDANTIC DOES - REPORT =====**
+
+Pydantic Demonstration with 3 Hand-Made Inputs:
+  1. Urgency = '3'(Type - string/text) converted to --> 3 (Type - int)
+  2. urgency=9 raises --> ValidationError -> Field: urgency | Type: less_than_equal
+  3. category='refund' raises --> ValidationError -> Field: category | Type: literal_error
+
+
+**===== Task-3.(b) : OVERALL SUMMARY OF TASK-3- REPORT =====**
+
+1. Built the Chain, Processed All the 150 Tickets, and Stored the Results in the JSONL File(outputs/ticket_extractions.jsonl)
+
+2. No. of Tickets Processed & Stored in the 'outputs/ticket_extractions.jsonl' File: 150
+
+3. **Outcome Counts:** {'valid_on_first_attempt': 118, 'valid_after_one_retry': 28, 'manual_review': 4}
+
+4. **First-attempt Failures:** 32
+    12  Not Valid JSON: Chatty Prose around the Record
+    10  Valid JSON, Schema break: Category Outside the List
+     6  Valid JSON, Schema break: Urgency Out of Range
+     4  Not Valid JSON: Unreadable Tickets
+
+5. **Rate-Limited Responses Recovered:** 23
+
+6. **Among the 146 Valid Records:** 
+   (i) 'wants_refund - true' Count = 31, 
+   (ii) Null 'subscriber_id' Count = 75
 
 
 ## (PART-D, TASK-4) - RETRIEVAL-AUGMENTED POLICY ASSISTANT
 
 
+**===== PART-D - TASK-4 : RETRIEVAL-AUGMENTED POLICY ASSISTANT EVALUATION - REPORTS =====**
 
+
+**===== Task-4.(a) : CHUNK - REPORT =====**
+
+**1. Chunks per File (size=400, overlap=60):**
+
+| Policy file | Chunks |
+|---|---|
+| cancellation_policy.txt | 2 |
+| plan_change_policy.txt | 3 |
+| recharge_and_refund_policy.txt | 3 |
+| retention_offers_policy.txt | 3 |
+| technical_support_policy.txt | 2 |
+
+**2. Total Chunks:** 13
+
+
+**===== Task-4.(b) : EMBED & STORE - REPORT =====**
+
+**1. Embedding Function Used:** SentenceTransformerEmbeddingFunction(model_name='all-MiniLM-L6-v2')
+
+**2. Embed & Store.** - The 13 chunks are embedded and stored in an in-memory ChromaDB collection (`chromadb.Client()`). The collection uses **cosine distance**, set explicitly because Chroma's default can be squared L2, so similarity is reported as 1 − distance. Each chunk has a unique id of the form `<file name>-<chunk number>` (for example `cancellation_policy.txt-0`) and the metadata `{source, chunk}`.
+
+**3. `retrieve(query, k=3)`** - Returns the k closest chunks as a list of dictionaries with `source` (the policy file name), `similarity` (1 − cosine distance) and `text`, best match first.
+
+
+**===== Task-4.(c) : EVALUATE RETRIEVAL - REPORT =====**
+
+**1. Retrieval on the 12 Answerable Questions:**
+     (i) Correct File in Top-3: 12 of 12
+    (ii) Correct File in Top-1:** 12 of 12
+
+**2. Range of Top-1 Similarity:**
+     (i) For 12 Answerable Questions: 0.334 to 0.637 (Mean - 0.514)
+    (ii) **For 4 Unanswerable Questions:**
+        +0.069 - Who won the cricket world cup final?
+        -0.047 - Give me a recipe for paneer butter masala.
+        +0.295 - Does the company offer a student discount?
+        +0.304 - Is international roaming available on the mobile app?
+
+**3. Keyword Baseline Top-1 Correct:** 9 of 12
+
+
+**4. Q & A:**
+
+**Q1**: Explain in Two Sentences why Meaning-based search beats Keyword matching on these Questions?
+**A1**: Meaning-based search beat keyword matching because the questions are worded differently from the policies (for example "money deducted" against "amount debited"), so shared filler words can pull a keyword count towards the wrong file. Embeddings compare meaning instead of exact words, and found the right file for all 12.
+
+**Q2**: Which of the Four Unanswerable Questions comes closest to being mistaken for an Answerable One and Why.?
+**A2**: The Unanswerable Question that comes closest to passing for a real one is "Is international roaming available on the mobile app?" (0.304). It uses everyday service words, such as app and available, that the policies also use, so it lands near genuine policy text even though no policy answers it.
+
+
+**===== Task-4.(d) : CALIBRATE & GROUND - REPORT =====**
+
+**1. Top-1 Similarity Ranges, Gap & Rejection Threshold:** 
+      (i) Lowest Answerable Top-1 Similarity: 0.334
+     (ii) Highest UnAnswerable Top-1 Similarity: 0.304
+    (iii) Gap Margin b/w 2 Ranges: +0.030
+     (iv) Chosen Rejection Threshold - Midpoint b/w 2 Ranges: 0.319
+
+   **Inference:** I used the midpoint between the weakest answerable question (0.334) and the strongest unanswerable one (0.304), which gives **0.319**. The margin is thin: the two ranges are only 0.030 apart, so each side is about 0.015 from the threshold. A different embedding build could push a borderline question across the line, and if that happened I would report it as it is. On this build nothing flipped.
+
+**2. Grounding Report for 16 Questions:**
+     (i) Grounded Answers containing the Expected Fact: 12 of 12
+    (ii) UnGrounded Answers containing the Fallback Sentence: 4 of 4
+   (iii) Distinct UnGrounded Answers across all 16 Questions: 1
+    (iv) Distinct UnGrounded Answer: As of my last update, this is usually processed within 3 working days and the fee is typically INR 500.
+
+   **Inference:** The grounded setup is the only one I would put in front of a Support Agent. The Ungrounded one answers everything, including questions about Cricket and Recipes, and gets the Policy details wrong.
+
+**3. Output of this Step:** Saved the results to outputs/rag_eval.csv: 16 rows
+
+
+**===== Task-4.(e) : CHUNK SIZE EXPERIMENT - REPORT =====**
+
+**1. Rebuild with (size=200, overlap=30):**
+   (i) Chunk Count: 25
+  (ii) Expected Corrected Facts in the Top-3 Chunks: 11 of 12
+ (iii) Grounded Answers containing the Expected Fact: 8 of 12
+
+**2. Q & A:**
+
+**For Ref. to Answer the Question:**
+| Setting | Chunks | Fact in Top-3 Chunks | Grounded Answers containing the Fact |
+|---|---|---|---|
+| 400 / 60 | 13 | 12 of 12 | 12 of 12 |
+| 200 / 30 | 25 | 11 of 12 | 8 of 12 |
+
+**Q**: Explain in Two Sentences why Smaller Chunks lost information?
+**A**: Smaller Chunks lost information because a 200-Character Chunk often holds only part of a Sentence, so the fact and the words that tie it to the question get split across Chunks, and one fact dropped out of the top 3 completely. Even when the fact was retrieved, the Assistant sometimes picked a Cut-Off Fragment, which is why Four answers lost it.
+
+    
 ## (PART-D, TASK-5) - THE RETENTION COPILOT
 
+**===== PART-D - TASK-5 : RETENTION COPILOT - REPORTS =====**
 
 
-## Limitations and Next Steps
+**===== Task-5 : BUILD a VALIDATED BRIEF - REPORT =====**
+Loading weights: 100%|█████████████████████████████████████████████████████████| 103/103 [00:00<00:00, 3216.99it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+
+**===== Task-5 : WRITE THE RESULTS =====**
+(i) Saved the Processed Subscribers to outputs/retention_briefs.jsonl. 
+(ii) No.of Processed Subscribers: 15
+
+
+===== Task-5 : PRINT THE REPORT =====
+
+1. **Valid Briefs:** 15 of 15
+
+2. **Per 'risk_band':** {'High': 14, 'Medium': 1}
+
+3. **Per 'recommended_action':**
+     6  Offer a free add-on pack for 2 months.
+     4  Offer an auto-renew setup call and a 7 day grace extension.
+     4  Offer a loyalty discount of 15 percent on the next three recharges.
+     1  No retention offer applies; keep monitoring the account.
+
+4. **Rule Check('Rule from the Policy Text' vs 'What the Brief Says'):**
+
+| subscriber | prob | band | tenure | failed | rule says | brief says | source ok |
+| :--- | ---: | :--- | ---: | ---: | :--- | :--- | :--- |
+| TP00798 | 0.8176 | High | 13 | 3 | auto-renew setup call | auto-renew setup call | True |
+| TP02346 | 0.7270 | High | 52 | 4 | auto-renew setup call | auto-renew setup call | True |
+| TP02228 | 0.5828 | High | 22 | 1 | 15 percent discount | 15 percent discount | True |
+| TP00923 | 0.5319 | High | 46 | 1 | 15 percent discount | 15 percent discount | True |
+| TP00986 | 0.7046 | High | 0 | 0 | free add-on pack | free add-on pack | True |
+| TP00453 | 0.5758 | High | 6 | 1 | free add-on pack | free add-on pack | True |
+| TP00061 | 0.6887 | High | 0 | 0 | free add-on pack | free add-on pack | True |
+| TP01620 | 0.6533 | High | 5 | 1 | free add-on pack | free add-on pack | True |
+| TP00188 | 0.6572 | High | 38 | 3 | auto-renew setup call | auto-renew setup call | True |
+| TP02317 | 0.4429 | High | 34 | 2 | 15 percent discount | 15 percent discount | True |
+| TP01548 | 0.3662 | Medium | 34 | 2 | no offer | no offer | True |
+| TP01015 | 0.4021 | High | 16 | 2 | 15 percent discount | 15 percent discount | True |
+| TP00834 | 0.6513 | High | 10 | 2 | free add-on pack | free add-on pack | True |
+| TP00447 | 0.4435 | High | 1 | 0 | free add-on pack | free add-on pack | True |
+| TP02113 | 0.7454 | High | 50 | 3 | auto-renew setup call | auto-renew setup call | True |
+
+
+**5. Briefs that follow the Rule and Carry 'retention_offers_policy.txt':** 15 of 15
 
 
 
+## Limitations 
+
+1. **The Data is Synthetic** - Everything comes from One Generator Script, so the Patterns are Cleaner and Simpler than Real Subscriber behaviour. The Results show that the Method works on this data. I can't say how well it would do on Real Tata Play Subscribers.
+2. **Only One Time Window** - The Churn Model was Trained and Tested on a Single Window ending on 31 March 2026, with Churn measured only in April. I haven't checked how it holds up in other months, during big Sports Seasons, or after a price change.
+3. **The Language Model is a Mock** - mock_llm.py follows fixed Rules, so the 97% Ticket Accuracy, the Extraction retries and the Correct briefs prove that my Prompts and Validation work against this mock. A Real Model could behave differently, and I haven't tested one.
+4. **The Priority List is built from Test-Set Subscribers** - Their Outcomes are already known, so the list illustrates how Ranking by Revenue-at-Risk works. It isn't a Forward-Looking Evaluation.
+5. **The Retrieval Threshold has very Little Room** - The Weakest Answerable Question scored 0.334 and the Strongest Unanswerable one scored 0.304, a gap of just +0.030. A different Embedding build could push a Borderline question to the Wrong side.
+6. **The Test Set is Small** - With 480 Test Subscribers and about 100 Churners, and a Cost Curve that is almost Flat around the best Threshold, a different Split could move the Chosen Threshold and the Final Cost noticeably.
+7. **Two-intent Tickets still Fail** - The Four Tickets that the Few-Shot Prompt gets Wrong each mention Two issues, and the Classifier follows the Wrong one.
+8. **Embedding Model Workaround** - Initially, there were issues with PyTorch as it was blocked on my machine, so I used Chroma's ONNX version of the same model and the numbers matched the reference values. But after sometime, I tried fixing the issues and succeeded with sentence-transformers version and once again the numbers matched the reference values.
+
+
+
+## Next Steps
+
+1. Run the Pipeline against a real hosted Model using the LLM_MODE=live switch in llm_client.py, and see which results hold up.
+2. Re-Check the Churn Model on later months, and see whether its Probabilities stay reliable over time.
+3. Add a few Mixed-Intent Examples to the Ticket Classifier, or let it return a Main Label and a Second Label.
+4. Build a bigger set of Test Questions for the Retrieval Threshold and Tune it again.
+5. Have a Person review the briefs for the Highest Revenue-at-Risk Subscribers before any Offer goes out.
