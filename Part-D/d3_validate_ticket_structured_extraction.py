@@ -1,4 +1,8 @@
 """
+====================================================================
+Capstone Project: Tata Play Subscriber Retention & Support Copilot
+====================================================================
+
 d3_validate_ticket_structured_extraction.py  --  Part-D, Task-3: Validated Extraction with Retry
 ============================================================================
 Purpose : Turn each of the 150 Tickets into a Validated TicketRecord.
@@ -193,19 +197,19 @@ def main():
     print(f"===== PART-D - TASK-3 : VALIDATED STRUCTURED EXTRACTION WITH RETRY AND GRACEFUL FAILURE - REPORTS =====")
 
 
-    # -- (a) What Pydantic Does (The Three Hand-Made Inputs) --
+    # --- (a). What Pydantic Does (The Three Hand-Made Inputs) ---
     print(f"\n\n===== Task-3.(a) : SHOW(WITH THREE HAND-MADE INPUTS) WHAT PYDANTIC DOES - REPORT =====\n")
     show_pydantic_behaviour()
 
 
-    # -- (b) Set up the Environment(Load Tickets, Build Chain, Reset Counters) --
+    # --- (b). Set up the Environment(Load Tickets, Build Chain, Reset Counters) ---
     tickets = pd.read_csv("data/raw/tickets.csv")
     chain = build_chain()
     mock_llm.reset()
     llm_client.reset_stats()
 
 
-    # -- (c) Process All 150 Tickets in File Order(Extract Valid Records, Retry on Validation Failure, Write the JSONL File) --
+    # --- (c). Process All 150 Tickets in File Order(Extract Valid Records, Retry on Validation Failure, Write the JSONL File) ---
     lines, statuses, failures, valid_records = [], Counter(), Counter(), []
     for row in tickets.itertuples():                       # file order
         record, attempts, first_bad = extract_ticket(chain, row.text)
@@ -221,17 +225,17 @@ def main():
                       "record": json.loads(record.model_dump_json()) if record else None})
 
 
-    # -- (d) Create the JSONL File and Write the Results of All 150 Tickets Processed --
+    # --- (d). Create the JSONL File and Write the Results of All 150 Tickets Processed ---
     os.makedirs("outputs", exist_ok=True)
     with open("outputs/ticket_extractions.jsonl", "w", encoding="utf-8") as f:
         for line in lines:
             f.write(json.dumps(line) + "\n")
 
 
-    # -- (e) Print the OverallSummary Report --
+    # --- (e). Print the OverallSummary Report ---
     print(f"\n\n===== Task-3.(b) : OVERALL SUMMARY OF TASK-3- REPORT =====")
     print(f"\n1. Built the Chain, Processed All the 150 Tickets, and Stored the Results in the JSONL File(outputs/ticket_extractions.jsonl)")
-    print(f"\n2. No. of Tickets Processed & Stored in the 'outputs/ticket_extractions.jsonl' File: {len(tickets)}")
+    print(f"\n2. Output-Save of this Task: Saved the Tickets processed results to outputs/ticket_extractions.jsonl. No.of Tickets processed & Written to the JSONL File: {len(tickets)}")
     print(f"\n3. Outcome Counts:", dict(statuses))
     print(f"\n4. First-attempt Failures:", sum(failures.values()))
     for kind, n in failures.most_common():

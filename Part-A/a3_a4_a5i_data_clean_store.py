@@ -3,14 +3,14 @@
 Capstone Project: Tata Play Subscriber Retention & Support Copilot
 ====================================================================
 
-a3_a4_data_clean_store.py  --  Part-A, Step-2: Clean the data and store it
-==================================================================
-Purpose : Turn the messy raw exports into trusted Clean Tables, then Save
-          them as CSV files and as a SQLite database.
+a3_a4_a5i_data_clean_store.py  --  Part-A, Steps-3/4/5(i): Clean the Data and Store it
+===============================================================================
+Purpose : Turn the Messy Raw Exports into trusted Clean Tables, then Save
+          them as CSV Files and as a SQLite Database.
 Reads   : data/raw/subscribers.csv, data/raw/recharges.csv, data/raw/plans.csv
 Writes  : data/clean/subscribers.csv, data/clean/recharges.csv, data/clean/plans.csv
           data/tataplay.db  (Tables: Subscribers, Recharges, Plans)
-Run     : python a3_a4_data_clean_store.py
+Run     : python a3_a4_a5i_data_clean_store.py
 
 IMPORTANT RULE: 
 1. No Missing Value is filled in this Script.
@@ -19,11 +19,13 @@ train/test split, so that no test row can influence the filled values
 (which would be data leakage).
 """
 
+
 import os
 import sqlite3
 
 import numpy as np
 import pandas as pd
+
 
 # =============================================================================
 # 1. BASIC CONFIGURATION
@@ -64,6 +66,7 @@ def load_raw():
     Returns:
         A Tuple (subs, rech, plans) of Pandas DataFrames.
     """
+
     # Read the Three raw CSVs into Pandas DataFrames.
     subs = pd.read_csv(os.path.join(RAW_DIR, "subscribers.csv"))
     rech = pd.read_csv(os.path.join(RAW_DIR, "recharges.csv"))
@@ -105,12 +108,11 @@ def clean_subscribers(subs):
         The cleaned Subscribers DataFrame.
     """
 
-    print("===== CLEANING SUBSCRIBERS TABLE(CSV) =====\n")
-
+    print("\nSubscribers Cleaning Report :\n")
     # Rule-1: Duplicate Rows Removal
     s0 = len(subs)
     subs = subs.drop_duplicates().reset_index(drop=True)
-    print("Duplicates Removed:", s0 - len(subs), "-> Total Rows after Duplicates Removal:", len(subs))
+    print("1. Duplicates Removed:", s0 - len(subs), "-> Total Rows after Duplicates Removal:", len(subs))
 
     # Rule-2: Standardize 'city' Column Names i.e, Fix City Name as Trimmed, Lower-Case, Mapped to Official Names
     subs["city"] = subs["city"].apply(clean_city)
@@ -123,15 +125,15 @@ def clean_subscribers(subs):
     # Rule-4: Handle Impossible Ages - Impossible Ages become Missing Values
     # We do not fill the Missing Values in this stage
     bad_age = (subs["age"] < 10) | (subs["age"] > 100)
-    print("Impossible Ages set to Missing Count:", bad_age.sum())
+    print("2. Impossible Ages(10–100) set to Missing Count:", bad_age.sum())
     subs.loc[bad_age, "age"] = np.nan
 
     # Print Summary for the Subscribers Table(CSV)
-    print("\nCity Counts:\n", subs["city"].value_counts())
-    print("\nAuto_Renew Counts:\n", subs["auto_renew"].value_counts())
-    print("\nMissing Age Count:", subs["age"].isna().sum())
-    print("Missing payment_mode Count:", subs["payment_mode"].isna().sum())
-    print("Total Churned Count:", subs["churned"].sum(), f"({subs['churned'].mean() * 100:.2f}%)")
+    print("\n3. City Counts:\n", subs["city"].value_counts())
+    print("\n4. 'auto_renew' Counts:\n", subs["auto_renew"].value_counts())
+    print("\n5. Missing 'age' Count:", subs["age"].isna().sum())
+    print("6. Missing 'payment_mode' Count:", subs["payment_mode"].isna().sum())
+    print("7. Total 'Churned Subscribers' Count:", subs["churned"].sum(), f"({subs['churned'].mean() * 100:.2f}%)")
     return subs
 
 
@@ -158,17 +160,17 @@ def clean_recharges(rech, subs):
         The cleaned Recharges DataFrame.
     """
 
-    print("\n\n===== CLEANING RECHARGES TABLE(CSV) =====\n")
+    print("\nRecharges Cleaning Report :\n")
 
     # Rule-1: Duplicate Rows Removal
     r0 = len(rech)
     rech = rech.drop_duplicates().reset_index(drop=True)
-    print("Duplicates Removed:", r0 - len(rech), "-> Total Rows after Duplicates Removal:", len(rech))
+    print("1. Duplicates Removed:", r0 - len(rech), "-> Total Rows after Duplicates Removal:", len(rech))
 
     # Rule-2: Remove Orphan Rows(subscriber_id not present in Subscribers Table(CSV))
     r1 = len(rech)
     rech = rech[rech["subscriber_id"].isin(subs["subscriber_id"])].reset_index(drop=True)
-    print("Orphan Rows Removed:", r1 - len(rech), "-> Total Rows after Orphans Removal:", len(rech))
+    print("2. Orphan Rows Removed:", r1 - len(rech), "-> Total Rows after Orphans Removal:", len(rech))
 
     # Rule-3: Standardize 'Status' Column i.e, Lower-Case and Trimmed
     rech["status"] = rech["status"].astype(str).str.strip().str.lower()
@@ -182,15 +184,15 @@ def clean_recharges(rech, subs):
      # For each row with a bad amount, it looks up that subscriber's ID and fills in their usual monthly recharge.
     monthly = subs.set_index("subscriber_id")["monthly_recharge_inr"]
     rech.loc[bad_amount, "amount_inr"] = rech.loc[bad_amount, "subscriber_id"].map(monthly)
-    print("Amounts Rebuilt Count:", bad_amount.sum())
+    print("3. Amounts Rebuilt Count:", bad_amount.sum())
 
     # Rule-5: Convert Dates i.e, Parse'recharge_date' column value to a Real Date.
     rech["recharge_date"] = pd.to_datetime(rech["recharge_date"])
 
     # Print Summary for the Recharges Table(CSV)
-    print("\nStatus Counts:\n", rech["status"].value_counts())
+    print("\n4. Status Counts:\n", rech["status"].value_counts())
     success = rech["status"] == "success"
-    print("\nTotal Successful Amount:", rech.loc[success, "amount_inr"].sum())
+    print("\n5. Total Successful Amount:", rech.loc[success, "amount_inr"].sum())
     return rech
 
 
@@ -244,12 +246,26 @@ def save_to_sqlite(subs, rech, plans):
 # =============================================================================
 def main():
     """Run the Full Part-A cleaning pipeline: Load, Clean, Save."""
+
+    print(f"===== PART-A - TASKS-(3,4 & 5(i)) : DATA CLEAN & STORE - REPORTS =====")
+
+    # --- (a). Load the raw CSVs into Pandas DataFrames. ---
     subs, rech, plans = load_raw()
+
+    # --- (b). Clean the Subscribers and Recharges Tables. The Plans Table is Unchanged. ---
+    print(f"\n\n===== Task-3 : CLEAN SUBSCRIBERS - REPORT =====")
     subs = clean_subscribers(subs)
+    print(f"\n\n===== Task-4 : CLEAN RECHARGES - REPORT =====")
     rech = clean_recharges(rech, subs)
+
+    # --- (c). Save the Clean CSVs and the SQLite database. ---
     save_clean_csvs(subs, rech, plans)
     save_to_sqlite(subs, rech, plans)
-    print("\n\nSummary: Saved clean CSVs in data/clean folder, created data/tataplay.db and saved the three CSVs as three tables in it.")
+
+    # --- (d). Print the Final Report for this Task. ---
+    print(f"\n\n===== Task-5.(i) : SAVE CLEAN CSVs, CREATE DB & SAVE IN IT - REPORT =====")
+    print("\n1. Output-Summary-1 of this Task: Saved the Cleaned CSVs in 'data/clean' Folder.")
+    print("\n2. Output-Summary-2 of this Task-5(ii): Created 'data/tataplay.db' and Saved the Three CSVs as Three Tables in it.")
 
 
 if __name__ == "__main__":

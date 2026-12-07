@@ -1,4 +1,8 @@
 """
+====================================================================
+Capstone Project: Tata Play Subscriber Retention & Support Copilot
+====================================================================
+
 c1_c2_Kmeans_segments_profile_name_assign.py  --  Part-C, Task-1 and Task-2: K-means Segments
 ==============================================================================================
 Purpose : Task 1 - Fit K-means for K = 2..8 on Tenure, Weekly Hours and Monthly
@@ -144,24 +148,24 @@ def assign_new_subscriber(scaler, kmeans, names):
     new = pd.DataFrame([{"tenure_months": 4, "hours_watched_per_week": 15,
                          "monthly_recharge_inr": 520}])[CLUSTER_COLUMNS]
 
-    print(f"\nNew Subscriber Values before Scaled: --> [Tenure - 4 Months, Hours Watched - 15 h/week, Monthly Recharge - INR 520]")
+    print(f"\n1. (i). New Subscriber Values before Scaled: --> [Tenure - 4 Months, Hours Watched - 15 h/week, Monthly Recharge - INR 520]")
     new_scaled = scaler.transform(new)
-    print(f"New Subscriber Values after Scaled: --> {np.round(new_scaled[0], 3)}\n")
+    print(f"  (ii). New Subscriber Values after Scaled: --> {np.round(new_scaled[0], 3)}\n")
 
     # Compute the Euclidean Distance to every Centroid using the New Scaled(new_scaled) Values.
     # List the Segments from Nearest to Farthest Distance, and Finally take the Nearest Distance.
     distances = np.linalg.norm(kmeans.cluster_centers_ - new_scaled, axis=1)
-    print(f"Euclidean Distance to Segments (from Nearest to Farthest):")
+    print(f"2. Euclidean Distance to Segments (from Nearest to Farthest):")
     for seg in np.argsort(distances):
-            print(f"  Euclidean Distance to Segment-{seg} ({names[int(seg)]}): {distances[seg]:.3f}")
+            print(f"    Euclidean Distance to Segment-{seg} ({names[int(seg)]}): {distances[seg]:.3f}")
    
     nearest = int(np.argmin(distances))
-    print(f"\nHand Computation -> Nearest Segment based on Euclidean Distance is: Segment-{nearest} ({names[nearest]})")
+    print(f"\n3. Hand Computation -> Nearest Segment based on Euclidean Distance is: Segment-{nearest} ({names[nearest]})")
 
     predicted = int(kmeans.predict(new_scaled)[0])
-    print(f"\nK-means Prediction -> Nearest Segment based on kmeans.predict is: Segment-{predicted} ({names[predicted]})")
+    print(f"\n4. K-means Prediction -> Nearest Segment based on kmeans.predict is: Segment-{predicted} ({names[predicted]})")
     assert nearest == predicted, "hand computation and predict disagree"
-    print(f"\nFor SELECTED-FINAL-K = {FINAL_K}, Hand Computation and kmeans.predict agree")
+    print(f"\n5. For SELECTED-FINAL-K = {FINAL_K}, Hand Computation and kmeans.predict agree")
 
 
 def save_segments(df, names):
@@ -172,12 +176,12 @@ def save_segments(df, names):
         names: The Dict {segment_id: segment_name}.
     """
 
-    print("\n\n===== Task-2 : Output of this Task =====\n")
+    print("\n\n===== Task-2 : Save the Output Results =====\n")
     os.makedirs("outputs", exist_ok=True)
     out = df[["subscriber_id", "segment_id"]].copy()
     out["segment_name"] = out["segment_id"].map(names)
     out.to_csv("outputs/segments.csv", index=False)
-    print(f"***Output-Summary: Saved the results with the Columns-[subscriber_id, segment_id, segment_name] included to 'outputs/segments.csv' for all: {len(out)} Subscribers(Rows)")
+    print(f"Output-Save of this Task: Saved the results with the Columns-[subscriber_id, segment_id, segment_name] included to 'outputs/segments.csv'. No. of Rows written to CSV File: All {len(out)} Subscribers.")
 
 
 # ======================================================================
@@ -190,8 +194,9 @@ def main():
     scaler = StandardScaler()
     X_scaled = scaler.fit_transform(df[CLUSTER_COLUMNS])
 
-    print(f"===== PART-C,TASK-(1 & 2): K-MEANS SWEEP, SEGMENTS-(PROFILES, NAMES & RECOMMENDED ACTIONS), ASSIGN a NEW SUBSCRIBER - REPORTS =====")
+    print(f"===== PART-C - TASKS-(1 & 2): K-MEANS SWEEP, SEGMENTS-(PROFILES, NAMES & RECOMMENDED ACTIONS), ASSIGN a NEW SUBSCRIBER - REPORTS =====")
 
+    # --- (a). Sweep K-means for K = 2 to8 and Print the Table of Inertia and Silhouette ---
     print("\n\n===== Task-1 : K-MEANS SWEEP - REPORT =====\n")
     print(sweep_k(X_scaled).to_string(index=False))
 
@@ -199,8 +204,9 @@ def main():
     df["segment_id"] = kmeans.labels_
 
 
-    print(f"\n\n===== Task-2 : SEGMENTS-(PROFILES, NAMES & RECOMMENDED ACTIONS) FOR FINAL-K = {FINAL_K} - REPORTS =====")
+    print(f"\n\n===== Task-2 : SEGMENTS-(PROFILES, NAMES & RECOMMENDED ACTIONS) FOR FINAL-K = {FINAL_K} - REPORT =====")
 
+    # --- (a). Profile and Name each Segment, then Print the Table of Profiles and Recommended Actions ---
     print(f"\n\n===== Task-2 : SEGMENTS-(PROFILES & NAMES) FOR SELECTED-FINAL-K = {FINAL_K} - REPORT =====\n")
     profile = profile_segments(df)
     names = name_segments(profile)
@@ -209,12 +215,14 @@ def main():
     print(profile.drop(columns="recommended_action").to_string())
     print(f"\n***Note:Cluster-Numbers(segment_id) are just Labels Only with No Order")
 
-    print(f"\n\n===== Task-2 : SEGMENTS-(RECOMMENDED ACTIONS) FOR SELECTED-FINAL-K = {FINAL_K} - REPORT =====")
+    # --- (b). Print the Recommended Actions for each Segment Name ---
+    print(f"\n\n===== Task-2.(a) : SEGMENTS-(RECOMMENDED ACTIONS) FOR SELECTED-FINAL-K = {FINAL_K} - REPORT =====")
     print("\nRecommended Actions for each Segment:")
     for seg_name, action in profile.set_index("segment_name")["recommended_action"].items():
         print(f"  {seg_name}: {action}")
 
-    print(f"\n\n===== Task-2 : ASSIGN a NEW SUBSCRIBER By HAND - REPORT =====")
+    # --- (c). Assign a New Subscriber By Hand, Confirm kmeans.predict agrees, and Save the Output to File ---
+    print(f"\n\n===== Task-2.(b) : ASSIGN a NEW SUBSCRIBER By HAND - REPORT =====")
     assign_new_subscriber(scaler, kmeans, names)
     save_segments(df, names)
 

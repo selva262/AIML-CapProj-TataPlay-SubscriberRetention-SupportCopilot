@@ -1,7 +1,11 @@
 """
+====================================================================
+Capstone Project: Tata Play Subscriber Retention & Support Copilot
+====================================================================
+
 rag.py  --  Retrieval-augmented policy assistant (Shared Module)
 ================================================================
-Used by : PART-D/d4_rag_eval.py and (Later) PART-D/copilot.py.
+Used by : PART-D/d4_rag_policy_assist_eval.py and (Later) PART-D/d5_retention_copilot.py.
 Purpose : Chunk the Policy Files, Embed and Store them in ChromaDB (Cosine
           distance), Retrieve the Closest Chunks, and Answer Questions using
           only the Retrieved Context.

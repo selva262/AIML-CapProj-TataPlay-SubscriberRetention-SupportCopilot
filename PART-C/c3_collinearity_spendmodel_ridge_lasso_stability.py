@@ -1,4 +1,8 @@
 """
+====================================================================
+Capstone Project: Tata Play Subscriber Retention & Support Copilot
+====================================================================
+
 c3_collinearity_spendmodel_ridge_lasso_stability.py  --  Part-C, Task-3: Collinearity, Ridge and Lasso
 =======================================================================================================
 Purpose : (a) Correlation Matrix and pairs above 0.9
@@ -67,12 +71,12 @@ def correlation_report(df):
     """
 
     corr = df[CORR_COLUMNS].corr()
-    print("\nCorrelation Matrix:\n", corr.round(3).to_string())
-    print("\nPairs with |Correlation| > 0.9 are:")
+    print("\n1. Correlation Matrix:\n", corr.round(3).to_string())
+    print("\n2. Pairs with |Correlation| > 0.9 are:")
     for i, a in enumerate(CORR_COLUMNS):
         for b in CORR_COLUMNS[i + 1:]:
             if abs(corr.loc[a, b]) > 0.9:
-                print(f"  ({a}) <-> ({b}): {corr.loc[a, b]:.3f}")
+                print(f"   ({a}) <-> ({b}): {corr.loc[a, b]:.3f}")
 
 
 # ======================================================================
@@ -122,7 +126,7 @@ def fit_three_models(X_train, y_train, X_test, y_test):
     for name, model in models.items():
         rows[name].update(evaluate(model, X_test, y_test))
 
-    print("\n\nSpend Model Results (Test Rows are 20% of Non-Churners):")
+    print("\n3. Spend Model Results (Test Rows are 20% of Non-Churners):")
     print(pd.DataFrame(rows).T.to_string())
     return models
 
@@ -139,10 +143,10 @@ def lasso_zero_report(models):
 
     coefs = pd.DataFrame({name: m.named_steps["model"].coef_ for name, m in models.items()},
                          index=SPEND_FEATURES).round(3)
-    print("\nCoefficients on Standardised Features:\n", coefs.to_string())
+    print("\n1. Coefficients on Standardised Features:\n", coefs.to_string())
     lasso_coef = models["Lasso"].named_steps["model"].coef_
     zeros = [f for f, c in zip(SPEND_FEATURES, lasso_coef) if c == 0.0]
-    print("\n*** Coefficients exactly Zero in Lasso are :", zeros)
+    print("\n2. Coefficients exactly Zero in Lasso are:", zeros)
 
 
 # ======================================================================
@@ -170,11 +174,11 @@ def stability_experiment(X_train, y_train):
                            .named_steps["model"].coef_[idx])
 
     print("\nStability of the hours_watched_per_week Coefficient over 5 Sub-Samples:")
-    print("  LinearRegression Coefficients:", np.round(lin_coefs, 2))
-    print("  Ridge(alpha=30)  Coefficients:", np.round(ridge_coefs, 2))
-    print(f"  Population Standard Deviation (ddof=0): (Linear - {np.std(lin_coefs):.2f})"
+    print("\n  LinearRegression Coefficients:", np.round(lin_coefs, 2))
+    print("\n  Ridge(alpha=30)  Coefficients:", np.round(ridge_coefs, 2))
+    print(f"\n  Population Standard Deviation (ddof=0): (Linear - {np.std(lin_coefs):.2f})"
           f"  vs (Ridge - {np.std(ridge_coefs):.2f})")
-    print(f"  Sample Standard Deviation     (ddof=1): (Linear - {np.std(lin_coefs, ddof=1):.2f})"
+    print(f"\n  Sample Standard Deviation     (ddof=1): (Linear - {np.std(lin_coefs, ddof=1):.2f})"
           f"  vs (Ridge - {np.std(ridge_coefs, ddof=1):.2f})")
 
 
@@ -185,33 +189,37 @@ def main():
     """Run Task-3 of Part-C."""
     subs = pd.read_csv("data/clean/subscribers.csv")
 
-    print(f"===== PART-C,TASK-3: COLLINEARITY & REGRESSION MODELS WITH RIDGE & LASSO - REPORTS =====")
+    print(f"===== PART-C - TASK-3 : COLLINEARITY & REGRESSION MODELS WITH RIDGE & LASSO - REPORTS =====")
 
-    print("\n\n===== Task-3(a) : COLLINEARITY - REPORT =====")
+    # --- (a) Correlation Matrix and Pairs above 0.9 ---
+    print("\n\n===== Task-3.(a) : COLLINEARITY - REPORT =====")
     correlation_report(subs)
 
-    print("\n\n===== Task-3(b) : THREE REGRESSION MODELS - REPORT =====")
-    # Filter for Non-Churners
+    # --- (b) Fit Linear-Regression, Ridge and Lasso, Report their Scores ---
+    print("\n\n===== Task-3.(b) : THREE REGRESSION MODELS - REPORT =====")
+  
     stayers = subs[subs["churned"] == 0]
     X, y = stayers[SPEND_FEATURES], stayers[SPEND_TARGET]
     assert X.notna().all().all() and y.notna().all(), "unexpected missing values"
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=0.2, random_state=RANDOM_STATE)
-    print(f"\n*** Non-Churners Filtered Count: {len(stayers)}")
-    print(f"*** Non-Churners Split(test_size=0.2, random_state=42) Results are: ( Train-Set: {len(X_train)} rows | Test-Set: {len(X_test)} rows )")
+    print(f"\n1. Non-Churners Filtered Count: {len(stayers)}")
+    print(f"\n2. Non-Churners Split(test_size=0.2, random_state=42) Results are: ( Train-Set: {len(X_train)} rows | Test-Set: {len(X_test)} rows )")
     models = fit_three_models(X_train, y_train, X_test, y_test)
 
-    print("\n\n===== Task-3(c) : LASSO REMOVES FEATURES WITH ZERO COEFFICIENTS - REPORT =====")
+    # --- (c) Report which Lasso Coefficients are exactly Zero ---
+    print("\n\n===== Task-3.(c) : LASSO REMOVES FEATURES WITH ZERO COEFFICIENTS - REPORT =====")
     lasso_zero_report(models)
 
-    print("\n\n===== Task-3(d) : STABILITY EXPERIMENT - REPORT =====")
+    # --- (d) Stability Experiment: LinearRegression vs Ridge Coefficient Spread ---
+    print("\n\n===== Task-3.(d) : STABILITY EXPERIMENT - REPORT =====")
     stability_experiment(X_train, y_train)
 
-
-    print("\n\n===== Task-3 : Output of this Task =====\n")
+    # --- (e) Save the Best Ridge Pipeline to File ---
+    print("\n\n===== Task-3.(e) : Save the Output Results =====\n")
     os.makedirs("outputs", exist_ok=True)
     joblib.dump(models["Ridge"], "outputs/ridge_spend_model.joblib")
-    print("***Output-Summary: Saved the results to 'outputs/ridge_spend_model.joblib'.")
+    print("Output-Save of this Task: Saved the results to 'outputs/ridge_spend_model.joblib'.")
 
 
 if __name__ == "__main__":

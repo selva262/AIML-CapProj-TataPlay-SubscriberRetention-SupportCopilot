@@ -14,6 +14,7 @@ Run     : python b4_baseline_simplemodels_overfitting.py
 Note    : The TEST set is not used anywhere in this script.
 """
 
+
 import os
 import sys
 from pathlib import Path
@@ -24,6 +25,7 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score
 from sklearn.tree import DecisionTreeClassifier
+
 
 # --- Make the Project Root Importable and the Working Directory ---
 ROOT = Path(__file__).resolve().parent.parent
@@ -45,7 +47,7 @@ def majority_baseline(X_train, y_train, X_val, y_val):
     """Report the "always predict stays" Baseline on the Validation set."""
     dummy = DummyClassifier(strategy="most_frequent").fit(X_train, y_train)
     pred = dummy.predict(X_val)
-    print("Majority-Class Baseline (always 'stays'):")
+    print("\nMajority-Class Baseline (always 'stays'):")
     print(f"Accuracy - {accuracy_score(y_val, pred):.3f}", 
           f"\nChurn-Class F1 - {f1_score(y_val, pred, pos_label=1, zero_division=0):.3f}")
 
@@ -102,14 +104,26 @@ def depth_sweep(X_train, y_train, X_val, y_val):
 def main():
     """Run Task-4: Build the Splits, then print every Table."""
 
+    print(f"===== PART-B - TASK-4 : BASELINE, SIMPLE MODELS & OVERFITTING - REPORTS =====")
+
     train_df, val_df, _ = ft.make_splits(ft.load_modelling_table())   # Test-Set ignored
     X_train, y_train = get_xy(train_df)
     X_val, y_val = get_xy(val_df)
 
-    print("\n===== PART-B,TASK-4: Baseline, Simple Models & Overfitting - Report =====\n")
+    # --- (a). Majority-Class Baseline ---
+    print(f"\n\n===== Task-4.(a) : MAJORITY-CLASS BASELINE - REPORT =====")
     majority_baseline(X_train, y_train, X_val, y_val)
+
+    # --- (b). Logistic Regression Performance on the Validation-Set ---
+    print(f"\n\n===== Task-4.(b) : LOGISTIC REGRESSION PERFORMANCE - REPORT =====")
     logistic_regression_scores(X_train, y_train, X_val, y_val)
+
+    # --- (c). Overfitting Check for Decision Tree and Random Forest based on Accuracy and Validation F1 Scores ---
+    print(f"\n\n===== Task-4.(c) : OVERFITTING CHECK FOR DECISION_TREE, RANDOM-FOREST BASED ON 'ACCURACY & VALIDATION_F1' SCORES - REPORT =====")
     overfitting_check(X_train, y_train, X_val, y_val)
+
+    # --- (d). Depth Sweep for Decision Tree: max_depth 1..10 ---
+    print(f"\n\n===== Task-4.(d) : DECISION-TREE --> DEPTH-SWEEP - REPORT =====")
     depth_sweep(X_train, y_train, X_val, y_val)
 
 

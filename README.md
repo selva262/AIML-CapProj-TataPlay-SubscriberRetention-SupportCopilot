@@ -1,4 +1,3 @@
-
 # Tata Play Subscriber Retention & Support Copilot
 
 
@@ -21,20 +20,21 @@ It is built in Four connected parts, and each part uses what the previous one pr
 
 **Versions Used:** Python 3.11.9, with the exact library versions pinned in `requirements.txt` (pandas - 3.1.1, numpy - 2.4.6, scikit-learn - 1.9.1, pydantic - 2.14.4, langchain-core - 1.8.4, chromadb - 1.5.9, sentence-transformers - 6.3.0, joblib - 1.6.0). `generate_data.py` and `mock_llm.py` are the supplied files and are committed unmodified.
 
-**Folder layout**
 
+**Folder Layout:**
 ```
 .
-├── generate_data.py        Supplied, Unmodified
-├── mock_llm.py             Supplied, Unmodified
-├── features.py             Shared Feature-Building Code (Part-B & Part-D)
+├── generate_data.py        Supplied, UnModified
+├── mock_llm.py             Supplied, UnModified
 ├── llm_client.py           Reliable Chat Client (Part-D)
-├── requirements.txt
-├── PART-A/                 Audit, Clean, Store, SQL Runner
+├── features.py             Shared Feature-Building Code (Part-B & Part-D)
+├── rag.py                  Reliable Chat Client (Part-D)
+├── requirements.txt        Pre-Requisites File
+├── PART-A/                 Audit, Clean, Store & SQL Runner Scripts
 ├── PART-B/                 Churn Model Scripts
-├── PART-C/                 Segments, Ppend model, Revenue at Risk
+├── PART-C/                 Segments, Spend model, Revenue at Risk Scripts
 ├── PART-D/                 Tickets, Retrieval, Retention Briefs
-├── sql/queries.sql
+├── sql/queries.sql         SQL Queries File
 ├── data/                   raw, clean, policies, tataplay.db
 └── outputs/                models and result files
 ```
@@ -48,45 +48,58 @@ These Steps were run on Python 3.11.9. Run every command from the repository roo
    ```
    python -m venv .venv
    ```
+
 2. Activate it:
    ```
    source .venv/bin/activate          # macOS / Linux
    .venv\Scripts\activate             # Windows
    ```
+
 3. Install the exact library versions:
    ```
    python -m pip install --upgrade pip
    python -m pip install -r requirements.txt
    ```
+
 4. Generate the Synthetic data. The last line printed must be `generated: subscribers=2415 recharges_raw=13055 tickets=150 policy_files=5`:
    ```
    python generate_data.py
    ```
-5. Part A: Audit, Clean, Store, Query:
+
+5. Part-A: Data Foundation - Audit, Clean, Store, Query
    ```
    python PART-A/a2_data_audit.py
-   python PART-A/a3_a4_data_clean_store.py
-   python PART-A/a5_run_sql_queries.py
+   python PART-A/a3_a4_a5i_data_clean_store.py
+   python PART-A/a5ii_run_sql_queries.py
    ```
-6. Part B: Churn Model:
+
+6. Part-B: Churn Model
    ```
    python PART-B/b1_b2_framing_modelling_split_leakage.py
    python PART-B/b3_preprocess_without_leakage.py
-   python PART-B/b4_baseline_overfitting.py
+   python PART-B/b4_baseline_simplemodels_overfitting.py
    python PART-B/b5_cross_validation_tune.py
-   python PART-B/b6_threshold_test.py
+   python PART-B/b6_threshold_select_evaluate_test_set.py
    python PART-B/b7_explain_persist_score.py
    ```
-7. Part C: segments and revenue at risk:
+
+7. Part-C: Segments, Spend Model & Revenue-at-Risk
    ```
-   (add the Part C commands here when the scripts are done)
-   ```
-8. Part D: language-model side:
-   ```
-   (add the Part D commands here when the scripts are done)
+   python PART-C/c1_c2_Kmeans_segments_profile_name_assign.py
+   python PART-C/c3_collinearity_spendmodel_ridge_lasso_stability.py
+   python PART-C/c4_revenue_at_risk.py
    ```
 
-**Notes**
+8. Part-D: Support Copilot: Prompts, Validation, Retrieval, Retention Briefs
+   ```
+   python PART-D/d1_client_ChatAPI_demo.py
+   python PART-D/d2_prompt_design_ticket_classifier.py
+   python PART-D/d3_validate_ticket_structured_extraction.py
+   python PART-D/d4_rag_policy_assist_eval.py
+   python PART-D/d5_retention_copilot.py
+   ```
+
+**Notes:**
 - Fixed random seeds (42) are used everywhere, so the counts and the numbers should match the checkpoints in the project brief.
 - `PART-B/b5_cross_validation_tune.py` runs 225 model fits for the random forest and takes a minute or two. If parallel workers cause trouble on your machine, change `n_jobs=-1` to `n_jobs=1`; the results stay the same.
 - Part-D downloads the small sentence-embedding model (about 90 MB) the first time it runs, so that step needs an internet connection once. If PyTorch cannot be installed on your machine, Part-D can use Chroma's built-in ONNX version of the same model instead; the README of Part-D says which one was used.
@@ -97,13 +110,21 @@ These Steps were run on Python 3.11.9. Run every command from the repository roo
 # PART-A
 
 
+
 ## (PART-A, TASK-2) - AUDIT THE RAW DATA
 
-**===== SUBSCRIBERS CSV - AUDIT REPORT =====**
 
-Shape: (2415, 17)
+**===== PART-A - TASK-2 : RAW DATA AUDIT - REPORTS =====**
 
-**dtypes:**
+
+**===== Task-2.(a) : GENERIC AUDIT FOR SUBSCRIBERS CSV - REPORT =====**
+
+**Subscribers CSV Audit :**
+
+**1. Shape:** (2415, 17)
+
+**2. Data Types(dtypes):**
+
 | Column Name | Data Type |
 |---|---|
 | subscriber_id | str |
@@ -125,7 +146,8 @@ Shape: (2415, 17)
 | churned | int64 |
 dtype: object
 
-**Missing Values:**
+**3. Missing Values:**
+
 | Column Name | Missing | Percent (%) |
 |---|---:|---:|
 | subscriber_id | 0 | 0.00 |
@@ -147,11 +169,14 @@ dtype: object
 | churned | 0 | 0.00 |
 
 
-**===== RECHARGES CSV - AUDIT REPORT =====**
+**===== Task-2.(b) : GENERIC AUDIT FOR RECHARGES CSV - REPORT =====**
 
-Shape: (13055, 6)
+**Recharges CSV Audit :**
 
-**dtypes:**
+**1. Shape:** (13055, 6)
+
+**2. Data Types(dtypes):**
+
 | Column Name | Data Type |
 |---|---|
 | recharge_id | str |
@@ -162,7 +187,8 @@ Shape: (13055, 6)
 | channel | str |
 dtype: object
 
-**Missing Values:**
+**3. Missing Values:**
+
 | Column Name | Missing | Percent (%) |
 |---|---:|---:|
 | recharge_id | 0 | 0.0 |
@@ -173,37 +199,43 @@ dtype: object
 | channel | 0 | 0.0 |
 
 
-**===== SUBSCRIBERS CSV - FIGURES REPORT =====**
+**===== Task-2.(c) : SPECIFIC QUALITY CHECKS FOR SUBSCRIBERS CSV - REPORT =====**
 
-Total Rows: 2415
-Exact Duplicate Rows: 15
-Distinct subscriber_id: 2400
-Blank age: 99
-Age outside 10-100: 6
-Blank payment_mode: 116
-Distinct Raw City Spellings: 22
-Distinct Raw auto_renew Spellings: 6
-Blank next_cycle_recharge_inr: 516
-
-
-**===== RECHARGES CSV - FIGURES REPORT =====**
-
-Total Rows: 13055
-Exact Duplicate Rows: 60
-Distinct recharge_id: 12995
-amount_inr not Plain Numbers: 366
-Distinct Raw Status Spellings: 6
-Orphan subscriber_id Rows: 10
+**Subscribers CSV Figures :**
+1. Total Rows: 2415
+2. Exact Duplicate Rows: 15
+3. Distinct 'subscriber_id': 2400
+4. Blank 'age': 99
+5. Age outside '10Y-100Y': 6
+6. Blank 'payment_mode': 116
+7. Distinct Raw City Spellings: 22
+8. Distinct Raw 'auto_renew' Spellings: 6
+9. Blank 'next_cycle_recharge_inr': 516
 
 
-## (PART-A, TASK-3) - CLEAN SUBSCRIBERS.CSV & STORE
+**===== ===== Task-2.(d) : SPECIFIC QUALITY CHECKS FOR RECHARGES CSV - REPORT ===== =====**
 
-**===== SUBSCRIBERS CSV - CLEANING REPORT =====**
+**Recharges CSV Figures :**
+1. Total Rows: 13055
+2. Exact Duplicate Rows: 60
+3. Distinct 'recharge_id': 12995
+4. 'amount_inr' not Plain Numbers: 366
+5. Distinct Raw Status Spellings: 6
+6. Orphan 'subscriber_id' Rows: 10
 
-Duplicates Removed: 15 -> Total Rows after Duplicates Removal: 2400
-Impossible Ages set to Missing Count: 6
 
-**City Counts:**
+
+## (PART-A, TASK-3 / TASK-4 / TASK-5(i)) - CLEAN 'SUBSCRIBERS & RECHARGES' CSV's & STORE
+
+
+**===== PART-A - TASKS-(3,4 & 5(i)) : DATA CLEAN & STORE - REPORTS =====**
+
+**Subscribers Cleaning Report :**
+
+**1. Duplicates Removed:** 15 -> Total Rows after Duplicates Removal: 2400
+**2. Impossible Ages(10–100) set to Missing Count:** 6
+
+**3. City Counts:**
 | city | |
 |---|---:|
 | Mumbai | 524 |
@@ -215,27 +247,27 @@ Impossible Ages set to Missing Count: 6
 | Kolkata | 156 |
 Name: count, dtype: int64
 
-**Auto_Renew Counts:**
+**4. 'Auto_Renew' Counts:**
 | auto_renew | |
 |---|---:|
 | No | 1355 |
 | Yes | 1045 |
 Name: count, dtype: int64
 
-Missing Age Count: 104
-Missing payment_mode Count: 114
-Total Churned Count: 514 (21.42%)
+**5. Missing Age Count:** 104
+**6. Missing 'payment_mode' Count:** 114
+**7. Total 'Churned Subscribers' Count:** 514 (21.42%)
 
 
-## (PART-A, TASK-4) - CLEAN RECHARGES.CSV & STORE
+**===== Task-4 : CLEAN RECHARGES - REPORT =====**
 
-**===== RECHARGES CSV - CLEANING REPORT =====**
+**Recharges Cleaning Report :**
 
-Duplicates Removed: 60 -> Total Rows after Duplicates Removal: 12995
-Orphan Rows Removed: 10 -> Total Rows after Orphans Removal: 12985
-Amounts Rebuilt Count: 364
+**1. Duplicates Removed:** 60 -> Total Rows after Duplicates Removal: 12995
+**2. Orphan Rows Removed:** 10 -> Total Rows after Orphans Removal: 12985
+**3. Amounts Rebuilt Count:** 364
 
-**Status Counts:**
+**4. Status Counts:**
 | status |  |
 |---|---:|
 | Success | 11442 |
@@ -243,16 +275,23 @@ Amounts Rebuilt Count: 364
 | Pending | 121 |
 Name: count, dtype: int64
 
-***Total Successful Amount: 6457573.0
-
-***Summary: Saved clean CSVs in data/clean folder in the Root repository.
+**5. Total Successful Amount:** 6457573.0
 
 
-## (PART-A, TASK-5) - SQL QUERIES RESULTS
+**===== Task-5.(i) : SAVE CLEAN CSVs, CREATE DB & SAVE IN IT - REPORT =====**
 
-**===== CREATE 'data/tataplay.db' DB & STORE CLEAN CSVs =====**
+1. **Output-Summary-1 of this Task:** Saved the Cleaned CSVs in '**data/clean**' Folder.
 
-***Summary: Created data/tataplay.db and saved the three Clean CSVs as three tables in it.
+2. **Output-Summary-2 of the Task-5(ii):** Created '**data/tataplay.db**' and Saved the Three CSVs as Three Tables in it.
+
+
+
+## (PART-A, TASK-5(ii)) - SQL QUERIES RESULTS
+
+
+**===== Task-5.(ii) : CREATE DB & SAVE IN IT - REPORT =====**
+
+1. **Output-Summary-2 of the Task-5(i):** Created '**data/tataplay.db**' and Saved the Three CSVs as Three Tables in it.
 
 
 **===== Task-5 : Q1 - REVENUE by PLAN - SQL REPORT =====**
@@ -274,7 +313,7 @@ Name: count, dtype: int64
 
 **Q2** - Subscribers who Never Successfully Recharged: 76 | of whom 'tenure_months = 0' is: 68.
 
-*** Using an INNER JOIN hides 76 Subscribers, because INNER JOINS keeps only the rows subscribers that have at least one matching row. So someone with zero successful recharges has nothing to match and silently disappears, with no error and no warning.
+**Note:** Using an INNER JOIN hides 76 Subscribers, because INNER JOINS keeps only the rows subscribers that have at least one matching row. So someone with zero successful recharges has nothing to match and silently disappears, with no error and no warning.
 
 
 **===== Task-5 : Q3 - RANKING WITHIN a CITY - SQL REPORT =====**
@@ -311,7 +350,7 @@ dtype: int64
 | 1427 | TP00143 | Kolkata | 6582.0 | 3 | 2 | 3 |
 | 1428 | TP01355 | Kolkata | 6582.0 | 3 | 2 | 4 |
 
-*** I would use "ROW_NUMBER()" WINDOW function for "top spender per city". The Other 2 WINDOW functions "RANK, DENSE_RANK" would give Wrong list for the Same Values or a Tie among the 2 Subscribers(E.g: Kolkata).
+**Note:** I would use "ROW_NUMBER()" WINDOW function for "top spender per city". The Other 2 WINDOW functions "RANK, DENSE_RANK" would give Wrong list for the Same Values or a Tie among the 2 Subscribers(E.g: Kolkata).
 
 
 **===== Task-5 : Q4 - RUNNING TOTAL - SQL REPORT =====**
@@ -326,10 +365,12 @@ dtype: int64
 | 4 | R000058 | 2026-03-13 | 498.0 | 2490.0 |
 
 
+
 ## (PART-A, TASK-5 - Additional) - SQL QUERIES EXECUTIION USING a PYTHON SCRIPT
 
 1. I have prepared "a3_run_queries.py" python script to run/execute the queries.sql file which consists of 4 SQL queries in a single go/click through the Python setup.
 2. The "a3_run_queries.py" python script file is available in the Repository along with other Part-A files.
+
 
 
 
@@ -346,40 +387,51 @@ dtype: int64
 | 4. | Whether Target - Number, Category or Absent? | Target Column is Category (Yes/No), so Binary Classification |
 | 5. | What does a Wrong Prediction Cost? | With a Wrong Prediction, Missing a Leaving Subscriber will Costs(Revenue Loss): INR 1,200. Offering a Needless Retention deal to a Staying Subscriber will Costs: INR 300 |
 
-**===== Task-1(B1) : Framing Numbers - Class Balance Report =====**
-
-Class Balance: 514 of 2400, Churned-(21.42%)
 
 
 ## (PART-B, TASK-2) - FEATURES BUILDING, DATA SPLIT & LEAKAGE EXPERIMENT
 
-**===== Task-2: FEATURES BUILDING - REPORT =====**
+
+**===== PART-B - TASKS-(1 & 2) : CLASS BALANCE, FEATURES BUILDING, DATA-SET SPLIT & LEAKAGE EXPERIMENT - REPORTS =====**
+
+
+**===== Task-1 : MODELLING TABLE & CLASS BALANCE - REPORT =====**
+
+**Class Balance:** 514 of 2400, Churned-(21.42%)
+
+
+**===== TASK-2: FEATURES BUILDING, DATA-SET SPLIT, LEAKAGE EXPERIMENT - REPORTS =====**
+
+
+**===== Task-2.(a) : FEATURES BUILDING - REPORT =====**
 
 'recency_days' Missing for: 76 subscribers
 'n_success_6m' Total: 11442 
 'n_failed_6m' Total: 1422
 
 
-**===== Task-2 : DATA-SET SPLIT REPORT - Size & Number of Churners in Each Set =====**
+**===== Task-2.(b) : DATA-SET SPLIT INTO TRAIN / VALIDATION / TEST (60/20/20) - REPORT =====**
 
 Train-Set      : 1440 Rows, 308 Churners
 Validation-Set : 480 Rows, 103 Churners
 Test-Set       : 480 Rows, 103 Churners
 
 
-**===== Task-2 : LEAKAGE EXPERIMENT REPORT =====**
+**===== Task-2.(c) : LEAKAGE EXPERIMENT(WITH vs WITHOUT LEAKY COLUMNS) - REPORT =====**
 
 Leakage Experiment (Validation Set, Random Forest 100 trees):
   WITHOUT Leaky Columns: Accuracy - 0.823,  Churn_F1 - 0.514
   WITH Leaky Columns   : Accuracy - 0.983,  Churn_F1 - 0.961
 
-
-**===== Task-2 : Conclusion Q&A =====**
+**====== Task-2 : Q & A ======**
 **Q**: Explain in two sentences why the Leaky score is not a model you could ship?
 **A** : The Leaky score (Accuracy - 0.983, F1 - 0.961) comes from closure_request_logged and next_cycle_recharge_inr, which are only recorded while a subscriber is leaving or after the next cycle ends, so they don't exist on 31 March when we need to make the prediction. In real use the model would have nothing to read for these inputs, and its true performance would drop to the honest level (Accuracy about 0.82, F1 about 0.51), because the Leaky columns had effectively told it the answer.
 
 
 ## (PART-B, TASK-3) - PREPROCESSING WITHOUR LEAKAGE
+
+
+**===== PART-B - TASK-3 : PRE-PROCESSING WITHOUT LEAKAGE - REPORTS =====**
 
 **Preprocessing(Fitted on Training Rows only) Report :**
 | Metric | Result |
@@ -391,17 +443,17 @@ Leakage Experiment (Validation Set, Random Forest 100 trees):
 | Assertion Passed: | No Missing Values remains after Transform. |
 
 
-**===== Task-3 : Conclusion Q&A =====**
+**===== Task-3 : Q & A =====**
 **Q**: Why 'Scaler-Learned Train-Set Mean(22.65)' & 'Full-Data-Set Mean(22.46) differ?
 **A** : The Scaler saw only the 1,440 Training-Set rows, and the Full-Data-Set figure includes the Validation-Set and Test-Set rows too.
 
 
 ## (PART-B, TASK-4) - BASELINE, SIMPLE MODELS & OVERFITTING
 
-**===== PART-B,TASK-4: BASELINE, SIMPLE MODELS & OVERFITTING - REPORTS =====**
+**===== PART-B - TASK-4 : BASELINE, SIMPLE MODELS & OVERFITTING - REPORTS =====**
 
 
-**===== Task-4 : MAJORITY-CLASS BASELINE - REPORT =====**
+**===== Task-4.(a) : MAJORITY-CLASS BASELINE - REPORT =====**
 
 **Majority-Class Baseline (always 'stays'):**
 | Metric | Score |
@@ -410,7 +462,7 @@ Leakage Experiment (Validation Set, Random Forest 100 trees):
 | Churn-Class F1 | 0.000 |
 
 
-**===== Task-4 : LOGISTIC REGRESSION PERFORMANCE REPORT =====**
+**===== Task-4.(b) : LOGISTIC REGRESSION PERFORMANCE - REPORT =====**
 
 **LogisticRegression(max_iter=1000) Performance Scores on Validation-Set:**
 | Metric | Score |
@@ -421,14 +473,14 @@ Leakage Experiment (Validation Set, Random Forest 100 trees):
 | Recall | 0.495 |
 
 
-**===== Task-4 : DECISION_TREE, RANDOM-FOREST - 'ACCURACY & VALIDATION_F1' SCORES REPORT =====**
+**===== Task-4.(c) : OVERFITTING CHECK FOR DECISION_TREE, RANDOM-FOREST BASED ON 'ACCURACY & VALIDATION_F1' SCORES - REPORT =====**
 
 **Training_Accuracy vs Validation_F1:**
   DecisionTree(Unrestricted)  --> Training_Accuracy - 1.000, Validation_F1 - 0.459
   RandomForest(100 trees)     --> Training_Accuracy - 1.000, Validation_F1 - 0.514
 
 
-**===== Task-4 : DECISION-TREE - DEPTH-SWEEP REPORT =====**
+**===== Task-4.(d) : DECISION-TREE --> DEPTH-SWEEP - REPORT =====**
 
 **Decision-Tree Depth-Sweep:**
 | max_depth | train_accuracy | validation_F1 |
@@ -445,17 +497,19 @@ Leakage Experiment (Validation Set, Random Forest 100 trees):
 | 10 | 0.957 | 0.440 |
 
 
-**===== Task-4 : Conclusion Q&A =====**
+**===== Task-4 : Q & A =====**
 **Q**: Explain in two sentences what the widening gap shows and why a greedy tree overfits?
 **A**: As max_depth increases, training accuracy keeps rising (about 0.815 to 0.957) while validation F1 peaks near depth 6 and then falls to about 0.44, which shows the deeper splits are memorising noise in the training rows instead of learning real churn patterns. A Greedy Tree picks the best split at each step with no look-ahead and no limit, so left unrestricted it keeps splitting until almost every training row has its own leaf (training accuracy 1.000), and that does not carry over to new subscribers.
 
 
 ## (PART-B, TASK-5) - TUNE WITH CROSS-VALIDATION
 
-===== LOGISTIC-REGRESSION & RANDOM-FOREST PIPELINES - TUNING(USING GRIDSEARCH-CV[StratifiedKFold]) REPORTS =====
+**===== PART-B - TASK-5 : CROSS-VALIDATION & HYPERPARAMETER TUNING(USING GRIDSEARCH-CV[StratifiedKFold]) - REPORTS =====**
 
 
-**===== Logistic Regression - Tuning Report =====**
+**===== Task-5.(a) : LOGISTIC-REGRESSION TUNING - REPORT =====**
+
+**Logistic Regression Tuning:**
 
 Combinations: 5
 Model Fits: 25
@@ -463,7 +517,7 @@ Best Parameters: {'model__C': 100}
 Best Mean CV_F1: 0.507 
 Standard Deviation across Folds: 0.035
 
-**Mean CV_F1 for every C:**
+**Mean CV_F1 for every C :**
 | C | mean_cv_f1 |
 |---:|---:|
 | 0.01 | 0.415 |
@@ -473,7 +527,9 @@ Standard Deviation across Folds: 0.035
 | 100.00 | 0.507 |
 
 
-**===== Random Forest - Tuning Report =====**
+**===== Task-5.(b) : RANDOM-FOREST TUNING - REPORT =====**
+
+**Random Forest Tuning:**
 
 Combinations: 45
 Model Fits: 225
@@ -483,17 +539,17 @@ Standard Deviation across Folds: 0.061
 
 
 **===== Task-5 : Output of this Task =====**
-**Output-Summary**: Saved the results to Outputs/tuned_models.joblib
+**Output-Save of this Task**: Saved the results to '**outputs/tuned_models.joblib**'.
 
 
-**===== Task-5 : Conclusion Q&A =====**
+**===== Task-5 : Q & A =====**
 **Q**: Say which model is more consistent across folds and why that matters?
 **A**: Logistic regression is more consistent: its cross-validated F1 had a standard deviation of about 0.035 across the five folds, against about 0.061 for the random forest, and its mean F1 was also higher (about 0.507 vs 0.439). A small spread means the score does not depend much on which rows landed in which fold, so we can expect similar performance on subscribers the model has never seen, whereas a large spread makes future performance less predictable.
 
 
 ## (PART-B, TASK-6) - CHOOSE TRESHOLD BY COST & EVALUATION ON TEST-SET
 
-**===== PART-B,TASK-6: CHOOSING OF THRESHOLD by COST & EVALUATION ON TEST-SET - REPORTS =====**
+**===== PART-B - TASK-6 : CHOOSING OF THRESHOLD BY COST & EVALUATION ON TEST-SET - REPORTS =====**
 
 
 **===== Task-6 : CHOOSE THRESHOLD By COST - REPORT =====**
@@ -548,12 +604,13 @@ Cheapest-Threshold: 0.2 --> Validation-Cost(INR): 56,400
 Cheapest-Threshold: 0.3 --> Validation-Cost(INR): 53,100
 
 
-**===== Task-6 : SELECT MODEL USING THRESHOLD CHOSEN - REPORT =====**
+**===== Task-6.(b) : SELECT MODEL USING THRESHOLD CHOSEN - REPORT =====**
 
 SELECTED-MODEL(Based on Chosen Threshold and Lowest Validation-Cost): random_forest
 
 
-**===== Task-6 : CHOSEN THRESHOLD EVALUATION on TEST-SET - REPORT =====**
+**===== Task-6.(c) : CHOSEN THRESHOLD EVALUATION on TEST-SET - REPORT =====**
+
 Test-Set Churners: 103 
 No-Action Cost(INR): 123,600
 Offer-Everybody Cost(INR): 113,100
@@ -564,7 +621,7 @@ Offer-Everybody Cost(INR): 113,100
 | random_forest | 310.0 | 67.0 | 29.0 | 74.0 | 0.525 | 0.718 | 0.607 | 54900.0 |
 
 
-**===== Task-6 : MODEL SELECTION - FINAL EVALUATION =====**
+**===== Task-6.(d) : MODEL SELECTION - FINAL EVALUATION =====**
 
 Bars for the Selected-Model(random_forest):
   Cost: (54,900 <= 74,160[60% of No-Action])? - True
@@ -572,11 +629,11 @@ Bars for the Selected-Model(random_forest):
   F1: (0.607 >= 0.50)? - True
 
 
-**===== Task-6 : Output of this Task =====**
-**Output-Summary**: Saved the results to outputs/selection.json
+**===== Task-6.(e) : Save the Output Results =====**
+**Output-Save of this Task**: Saved the results to '**outputs/selection.json**'.
 
 
-**===== Task-6 : Conclusion Q&A =====**
+**===== Task-6 : Q & A =====**
 **Q**: Select one model using the validation cost, not the test result, and justify the choice in three to five sentences that weigh accuracy against how easily the model can be explained to the retention desk?
 **A**: I selected the random forest because it had the lowest cost on the validation set, about INR 53,100 at its cheapest threshold of 0.30, against about INR 56,400 for logistic regression at 0.20. The choice was made on validation cost alone, and the test set was used only afterwards to confirm it. Logistic regression is easier to explain, but the forest can still be explained to the retention desk through its feature importances (support calls, recency and tenure), and its lower cost justifies the extra complexity. On the test set it passed all three bars: recall - 0.718, F1 - 0.607 and a cost of about INR 54,900, which is 44% of the INR 123,600 no-action cost.
 
@@ -594,7 +651,7 @@ Bars for the Selected-Model(random_forest):
 
 ## (PART-B, TASK-7) - EXPLAIN, PERSIST & SCORE
 
-**===== PART-B,TASK-7: EXPLAIN, PERSIST AND SCORE - REPORTS =====**
+**===== PART-B - TASK-7 : EXPLAIN, PERSIST AND SCORE - REPORTS =====**
 
 
 **===== Task-7.(a) : EXPLANATIONS - REPORT =====**
@@ -618,9 +675,9 @@ Bars for the Selected-Model(random_forest):
 
 **===== Task-7.(b) : PERSIST AND RELOAD - REPORT =====**
 
-**Summary-1:** Saved the results to outputs/churn_model.joblib. Selected-Model is : random_forest
+**1. Output-Save of this Task:** Saved the results to '**outputs/churn_model.joblib**'. Selected-Model is : '**random_forest**'.
 
-**Summary-2:** (Reloaded Model reproduces the Original Test Predictions exactly) - ? : True
+**2. Summary:** (Reloaded Model reproduces the Original Test Predictions exactly) - ? : '**True**'.
 
 
 **===== Task-7.(c) : TEST SCORES - REPORT =====**
@@ -628,16 +685,16 @@ Bars for the Selected-Model(random_forest):
 **Test-Scores are:** Rows - 480, Columns - ['subscriber_id', 'churn_probability', 'churned']
 
 
-**===== Task-7 : Output of this Task =====**
+**===== Task-7.(d) : Save the Output Results =====**
 
-**Output-Summary**: Saved the results to outputs/test_scores.csv.
+**Output-Save of this Task:**: Saved the results to '**outputs/test_scores.csv**'.
 
 
-**===== Task-7 : Conclusion Q&A =====**
+**===== Task-7 : Q & A =====**
 **Q**: State in the README that no imputer, scaler, encoder or threshold search saw test rows, and show the order in which the training, validation and test sets were used.
 **A**: No imputer, scaler, encoder or threshold search saw test rows. The preprocessing (median imputer, standard scaler, most-frequent imputer, one-hot encoder) sits inside every Pipeline, so it is fitted on training rows only. Validation and test rows are only transformed with what training taught it. Cross-validation ran inside the training rows, the threshold was chosen on the validation set, and the test set was used exactly once, at the end.
 
-### **===== Task-7 : Order of Data-Sets Used =====**
+### **===== Task-7 - Additional Info : Order of Data-Sets Used =====**
 | Step | What Happens | Train | Validation | Test |
 |---:|---|:---:|:---:|:---:|
 | 1 | Split once (60/20/20, stratified, `random_state=42`): 1,440 / 480 / 480 rows | split | split | split and set aside |
@@ -646,6 +703,7 @@ Bars for the Selected-Model(random_forest):
 | 4 | Tuning with 5-fold cross-validation (both models) | **fit and CV** | not used | not used |
 | 5 | Threshold search (0.10 to 0.90) by cost, then model selection | already fitted | **choose threshold and model** | not used |
 | 6 | Final evaluation, model saving, `test_scores.csv` | already fitted | already used | **evaluated once** |
+
 
 
 
@@ -659,7 +717,8 @@ Bars for the Selected-Model(random_forest):
 
 
 **===== Task-1 : K-MEANS SWEEP - REPORT =====**
- | K | Inertia | Silhouette |
+
+| K | Inertia | Silhouette |
 |---:|---:|---:|
 | 2 | 3728.2 | 0.420 |
 | 3 | 2813.0 | 0.346 |
@@ -669,12 +728,12 @@ Bars for the Selected-Model(random_forest):
 | 7 | 1292.8 | 0.364 |
 | 8 | 1191.4 | 0.336 |
 
-**===== Task-1 : Conclusion Q&A =====**
+**===== Task-1 : Q & A =====**
 **Q**: Explain in two or three sentences why K=8 always has lower inertia than K=2, why K=2 has the best silhouette here, and why neither fact alone picks K.?
 **A**: Inertia is the total squared distance from each Subscriber to its nearest centre, so every extra centre can only bring points closer, which is why K=8 always scores lower than K=2 (it would reach Zero if K equalled the number of Subscribers). K=2 has the best silhouette (0.420) because the data separates into two broad groups cleanly, but two segments are too coarse for the business to act on. So Inertia alone always favours more Clusters and Silhouette alone favours the coarsest split, and I chose K using the elbow, the Silhouette scores and how usable each segment is.
 
 
-**===== Task-2 : SEGMENTS-(PROFILES, NAMES & RECOMMENDED ACTIONS) FOR FINAL-K = 4 - REPORTS =====**
+**===== Task-2 : SEGMENTS-(PROFILES, NAMES & RECOMMENDED ACTIONS) FOR FINAL-K = 4 - REPORT =====**
 
 
 **===== Task-2 : SEGMENTS-(PROFILES & NAMES) FOR SELECTED-FINAL-K = 4 - REPORT =====**
@@ -686,7 +745,7 @@ Bars for the Selected-Model(random_forest):
 | 2 | 480 | 34.20 | 33.64 | 942.32 | 10.62 | Premium Loyalists |
 | 3 | 784 | 6.32 | 14.85 | 513.51 | 32.78 | At-Risk Newcomers |
 
-***Note:Cluster-Numbers(segment_id) are just Labels Only with No Order
+**Note:** Cluster-Numbers(segment_id) are just Labels Only with No Order
 
 
 **===== Task-2 : SEGMENTS-(RECOMMENDED ACTIONS) FOR SELECTED-FINAL-K = 4 - REPORT =====**
@@ -700,36 +759,38 @@ Bars for the Selected-Model(random_forest):
 
 **===== Task-2 : ASSIGN a NEW SUBSCRIBER By HAND - REPORT =====**
 
-New Subscriber Values before Scaled: --> [Tenure - 4 Months, Hours Watched - 15 h/week, Monthly Recharge - INR 520]
-New Subscriber Values after Scaled: --> [-1.206 -0.323 -0.143]
+1.  (i) New Subscriber Values before Scaled: --> [Tenure - 4 Months, Hours Watched - 15 h/week, Monthly Recharge - INR 520]
+   (ii) New Subscriber Values after Scaled: --> [-1.206 -0.323 -0.143]
 
-Euclidean Distance to Segments (from Nearest to Farthest):
-  Euclidean Distance to Segment-3 (At-Risk Newcomers): 0.153
-  Euclidean Distance to Segment-0 (Budget Regulars): 1.708
-  Euclidean Distance to Segment-1 (Core Family Viewers): 2.094
-  Euclidean Distance to Segment-2 (Premium Loyalists): 3.117
+2. Euclidean Distance to Segments (from Nearest to Farthest):
+      Euclidean Distance to Segment-3 (At-Risk Newcomers): 0.153
+      Euclidean Distance to Segment-0 (Budget Regulars): 1.708
+      Euclidean Distance to Segment-1 (Core Family Viewers): 2.094
+      Euclidean Distance to Segment-2 (Premium Loyalists): 3.117
 
-Hand Computation -> Nearest Segment based on Euclidean Distance is: Segment-3 (At-Risk Newcomers)
+3. Hand Computation -> Nearest Segment based on Euclidean Distance is: Segment-3 (At-Risk Newcomers)
 
-K-means Prediction -> Nearest Segment based on kmeans.predict is: Segment-3 (At-Risk Newcomers)
+4. K-means Prediction -> Nearest Segment based on kmeans.predict is: Segment-3 (At-Risk Newcomers)
 
-For SELECTED-FINAL-K = 4, Hand Computation and kmeans.predict agree
+5. For SELECTED-FINAL-K = 4, Hand Computation and kmeans.predict agree
 
 
-**===== Task-2 : Output of this Task =====**
+**===== Task-2 : Save the Output Results =====**
 
-**Output-Summary:** Saved the results with the Columns-[subscriber_id, segment_id, segment_name] included to '**outputs/segments.csv**' for all: **2400** Subscribers(Rows)
+**Output-Save of this Task:** Saved the results with the Columns-[subscriber_id, segment_id, segment_name] included to '**outputs/segments.csv**'. No. of Rows written to CSV File: All **2400** Subscribers. 
+
 
 
 ## (PART-C, TASK-3) - COLLINEARITY, SPEND MODEL WITH RIDGE & LASSO
 
 
-**===== PART-C,TASK-3: COLLINEARITY & REGRESSION MODELS WITH RIDGE & LASSO - REPORTS =====**
+**===== PART-C - TASK-3 : COLLINEARITY & REGRESSION MODELS WITH RIDGE & LASSO - REPORTS =====**
 
 
 **===== Task-3(a) : COLLINEARITY - REPORT =====**
 
-**Correlation Matrix:**
+**1. Correlation Matrix:**
+
 | Feature | hours_watched_per_week | hd_hours_per_week | sports_hours_per_week | channels_watched |
 |---|---:|---:|---:|---:|
 | hours_watched_per_week | 1.000 | 0.979 | 0.947 | 0.938 |
@@ -737,21 +798,22 @@ For SELECTED-FINAL-K = 4, Hand Computation and kmeans.predict agree
 | sports_hours_per_week | 0.947 | 0.927 | 1.000 | 0.891 |
 | channels_watched | 0.938 | 0.921 | 0.891 | 1.000 |
 
-**Pairs with |Correlation| > 0.9 are:**
-  (hours_watched_per_week) <-> (hd_hours_per_week): 0.979
-  (hours_watched_per_week) <-> (sports_hours_per_week): 0.947
-  (hours_watched_per_week) <-> (channels_watched): 0.938
-  (hd_hours_per_week) <-> (sports_hours_per_week): 0.927
-  (hd_hours_per_week) <-> (channels_watched): 0.921
+**2. Pairs with |Correlation| > 0.9 are:**<br>
+     (hours_watched_per_week) <-> (hd_hours_per_week): 0.979<br>
+     (hours_watched_per_week) <-> (sports_hours_per_week): 0.947<br>
+     (hours_watched_per_week) <-> (channels_watched): 0.938<br>
+     (hd_hours_per_week) <-> (sports_hours_per_week): 0.927<br>
+     (hd_hours_per_week) <-> (channels_watched): 0.921
 
 
 **===== Task-3(b) : THREE REGRESSION MODELS - REPORT =====**
 
-*** **Non-Churners Filtered Count:** 1886
-*** **Non-Churners Split(test_size=0.2, random_state=42) Results are:** ( Train-Set: 1508 rows | Test-Set: 378 rows )
+1. **Non-Churners Filtered Count:** 1886
 
+2. **Non-Churners Split(test_size=0.2, random_state=42) Results are:** ( Train-Set: 1508 rows | Test-Set: 378 rows )
 
-**Spend Model Results (Test Rows are 20% of Non-Churners):**
+3. **Spend Model Results (Test Rows are 20% of Non-Churners):**
+
 | Model | best_alpha | cv_R² | test_R² | MAE | RMSE |
 |---|---:|---:|---:|---:|---:|
 | LinearRegression | - | 0.9941 | 0.993 | 20.16 | 24.7 |
@@ -761,7 +823,7 @@ For SELECTED-FINAL-K = 4, Hand Computation and kmeans.predict agree
 
 **===== Task-3(c) : LASSO REMOVES FEATURES WITH ZERO COEFFICIENTS - REPORT =====**
 
-**Coefficients on Standardised Features:**
+**1. Coefficients on Standardised Features:**<br>
 | Feature | LinearRegression | Ridge | Lasso |
 |---|---:|---:|---:|
 | monthly_recharge_inr | 269.902 | 269.898 | 269.600 |
@@ -772,40 +834,42 @@ For SELECTED-FINAL-K = 4, Hand Computation and kmeans.predict agree
 | channels_watched | 0.981 | 0.981 | 0.000 |
 | support_calls_90d | -1.026 | -1.026 | -0.931 |
 
-*** **Coefficients exactly Zero in Lasso are :** ['tenure_months', 'hours_watched_per_week', 'channels_watched']
+**2. Coefficients exactly Zero in Lasso are:** ['tenure_months', 'hours_watched_per_week', 'channels_watched']
 
-**Q**: Explain in two sentences why a correlated, redundant feature is the one Lasso drops?
-**A**: Hours watched, HD hours, sports hours and channels watched all carry almost the same information, so once one of them is in the model the others add very little extra. Lasso charges a penalty for every non-zero coefficient, so it keeps one of the group and shrinks the redundant ones to exactly zero, because they can no longer pay for themselves.
+**===== Task-3(c) : Q & A =====**<br>
+**Q:** Explain in two sentences why a correlated, redundant feature is the one Lasso drops?<br>
+**A:** Hours watched, HD hours, sports hours and channels watched all carry almost the same information, so once one of them is in the model the others add very little extra. Lasso charges a penalty for every non-zero coefficient, so it keeps one of the group and shrinks the redundant ones to exactly zero, because they can no longer pay for themselves.
 
 
 **===== Task-3(d) : STABILITY EXPERIMENT - REPORT =====**
 
-**Stability of the hours_watched_per_week Coefficient over 5 Sub-Samples:**
-  LinearRegression Coefficients: [-5.73 -1.71 -4.84 -7.74 -4.73]
-  Ridge(alpha=30)  Coefficients: [13.26 15.55 13.58 13.02 13.79]
-  Population Standard Deviation (ddof=0): (Linear - 1.95)  vs (Ridge - 0.90)
+**Stability of the hours_watched_per_week Coefficient over 5 Sub-Samples:**<br>
+  LinearRegression Coefficients: [-5.73 -1.71 -4.84 -7.74 -4.73]<br>
+  Ridge(alpha=30)  Coefficients: [13.26 15.55 13.58 13.02 13.79]<br>
+  Population Standard Deviation (ddof=0): (Linear - 1.95)  vs (Ridge - 0.90)<br>
   Sample Standard Deviation     (ddof=1): (Linear - 2.17)  vs (Ridge - 1.00)
 
-**Q**: Explain what this says about trusting individual coefficients when features are correlated.?
+**=== Task-3.(d) : Q & A ===**<br>
+**Q**: Explain what this says about trusting individual coefficients when features are correlated.?<br>
 **A**: When features are strongly correlated, the model can shift credit between them from one sample to the next, so the hours coefficient from plain linear regression swung a lot across the five subsamples (spread about 1.95), while Ridge kept it much steadier (about 0.90). So a Single Coefficient shouldn't be read as "The Effect of this Feature" when correlated neighbours exist, even though the predictions themselves stay accurate.
 
-**===== Task-3 : Output of this Task =====**
+**===== Task-3 : Save the Output Results =====**
 
-**Output-Summary:** Saved the results to 'outputs/ridge_spend_model.joblib'.
+**Output-Save of this Task:** Saved the results to '**outputs/ridge_spend_model.joblib**'.
 
 
 
 ## (PART-C, TASK-4) - REVENUE AT RISK
 
 
-**===== PART-C,TASK-4: REVENUE AT RISK - REPORTS =====**
+**===== PART-C - TASK-4 : REVENUE AT RISK - REPORTS =====**
 
 
-**===== Task-4: COMPUTE 'REVENUE-AT-RISK' - REPORT =====**
+**===== Task-4 : COMPUTE 'REVENUE-AT-RISK' - REPORT =====**
 
- *** **Info:** For all the 480 Test-Subscribers, Predicted next-cycle recharge with the best Ridge Pipeline and Computed 'Revenue-at-Risk(INR)' Successfully.
+**1. Info:** For all the 480 Test-Subscribers, Predicted next-cycle recharge with the best Ridge Pipeline and Computed 'Revenue-at-Risk(INR)' Successfully.
 
-**Top-15 'Highest - Revenue-at-Risk' Subscribers List:**   
+**2. Top-15 'Highest - Revenue-at-Risk' Subscribers List:**
 | subscriber_id | churn_probability | predicted_next_recharge_inr | revenue_at_risk_inr | segment_name | churned |
 |---|---:|---:|---:|---|---:|
 | TP00798 | 0.817617 | 973.55 | 795.99 | Premium Loyalists | 1 |
@@ -825,16 +889,19 @@ For SELECTED-FINAL-K = 4, Hand Computation and kmeans.predict agree
 | TP02113 | 0.745417 | 621.59 | 463.34 | Core Family Viewers | 1 |
 
 
-**===== Task-4: SUM OF 'REVENUE AT RISK' & ACTUAL CHURNED - REPORT =====**
+**===== Task-4 : SUM OF 'REVENUE AT RISK' & ACTUAL CHURNED - REPORT =====**
 
-*** Sum of 'Revenue at Risk' (Top-15): INR 8,716.53
-*** Of these Top-15 Subscribers, Actual Churned Subscibers are: 12  (Base Rate in the Test-Set is about 21%)
-*** Assertion Status: Set-Bar Met - Atleast 12 of the 15 are Churned
+1. Sum of 'Revenue at Risk' (Top-15): INR 8,716.53
+
+2. Of these Top-15 Subscribers, Actual Churned Subscibers are: 12  (Base Rate in the Test-Set is about 21%)
+
+3. Assertion Status: Set-Bar Met - Atleast 12 of the 15 are Churned
 
 
-**===== Task-4 : Output of this Task =====**
+**===== Task-4 : Save the Output Results =====**
 
-***Output-Summary: Saved the Top-15 'Highest - Revenue-at-Risk' Subscribers List to 'outputs/retention_priority.csv'
+**Output-Save of this Task:** Saved the Top-15 'Highest - Revenue-at-Risk' Subscribers List to '**outputs/retention_priority.csv**'
+
 
 
 
@@ -879,7 +946,7 @@ For SELECTED-FINAL-K = 4, Hand Computation and kmeans.predict agree
 3. Total Calls to Post(): 33
 
 
-**===== Task-1.(e) : IMP NOTE - REPORT =====**
+**===== Task-1 : IMP NOTE - REPORT =====**
 
 **'LLM_MODE=live' Note**: By default the client calls the offline mock, so no key, account or network is needed. To use a real endpoint, set LLM_MODE=live and put the key in the LLM_API_KEY environment variable and llm_client.py reads only real environment variables, and it doesn't load .env by itself (the brief's allowed libraries don't include a .env loader). If you want to keep the key in .env anyway, add one sentence: ".env is listed in .gitignore so a key can never be committed". The key is never written in the code . No live call is made anywhere in this project's grading path.
 
@@ -896,14 +963,14 @@ For SELECTED-FINAL-K = 4, Hand Computation and kmeans.predict agree
 
 **===== Task-2.(b) : SCORE EACH PROMPT (VALID LABELS, ACCURACY, RATE LIMITS RECOVERED) - REPORT =====**
 
-Weak       Prompt --> Valid Labels: 0/146 | Correct(Accuracy against true_category Labels): 0/0 (0.00%) | Rate-Limits Recovered: 18
-Zero-Shot  Prompt --> Valid Labels: 146/146 | Correct(Accuracy against true_category Labels): 123/146 (84.25%) | Rate-Limits Recovered: 18
-Few-Shot   Prompt --> Valid Labels: 146/146 | Correct(Accuracy against true_category Labels): 142/146 (97.26%) | Rate-Limits Recovered: 18
+1. Weak       Prompt --> Valid Labels: 0/146 | Correct(Accuracy against true_category Labels): 0/0 (0.00%) | Rate-Limits Recovered: 18
+2. Zero-Shot  Prompt --> Valid Labels: 146/146 | Correct(Accuracy against true_category Labels): 123/146 (84.25%) | Rate-Limits Recovered: 18
+3. Few-Shot   Prompt --> Valid Labels: 146/146 | Correct(Accuracy against true_category Labels): 142/146 (97.26%) | Rate-Limits Recovered: 18
 
 
 **===== Task-2.(c) : SAVE THE RESULTS TO FILE - REPORT =====**
 
-***Output-Summary: Saved the results to outputs/ticket_classification.csv. No.of Rows: 146 rows
+**Output-Save of this Task:** Saved the results to '**outputs/ticket_classification.csv**'. No.of Rows written to the CSV File: **146** rows
 
 
 **===== Task-2.(d) : SHOW THE 4 TICKETS THAT FEW-SHOT STILL GETS WRONG - REPORT =====**
@@ -918,14 +985,14 @@ No. of Tickets, the Few-Shot Prompt still gets Wrong: 4
 | T0136 | signal | cancellation | Subscriber ID TP02248. I do not want to cancel, but there is no signal since last night. Please help. |
 
 
-**===== Task-2.(e) : Q & A - REPORT =====**
+**===== Task-2 : Q & A =====**
 
-**Q1**: Name what they(all the 4 Tickets) have in common (reference: each mentions two intents) and propose in two sentences how you would fix them?
+**Q1**: Name what they(all the 4 Tickets) have in common (reference: each mentions two intents) and propose in two sentences how you would fix them?<br>
 **A1**: 
 All 4 Tickets(Share/Have in Common) - All Four Tickets mention two intents, such as a customer asking to cancel while also complaining about the picture freezing. The classifier ends up following whichever keywords it matches first instead of what the customer actually wants.
 Fix - I would add a few mixed tickets to the examples, each labelled with the customer's main request, and add a line to the prompt saying that when two issues appear, the label should be the action being asked for. If the desk wants both topics visible, the model could also return a primary and a secondary label.
 
-**Q2**: Say in two sentences when chain-of-thought prompting would be worth its extra token cost and why it is not needed here?
+**Q2**: Say in two sentences when Chain-of-Thought prompting would be worth its extra token cost and why it is not needed here?<br>
 **A2**: Step-by-step reasoning is worth the extra tokens when an answer depends on several linked steps, such as calculations, multi-condition rules or unclear cases where evidence has to be weighed. Here the label follows from a few keywords and the few-shot prompt already reaches about 97%, so a one-word answer is enough and reasoning would only add cost.
 
 
@@ -946,7 +1013,7 @@ Pydantic Demonstration with 3 Hand-Made Inputs:
 
 1. Built the Chain, Processed All the 150 Tickets, and Stored the Results in the JSONL File(outputs/ticket_extractions.jsonl)
 
-2. No. of Tickets Processed & Stored in the 'outputs/ticket_extractions.jsonl' File: 150
+2. (i) Output-Save of this Task: Saved the Tickets processed results to outputs/ticket_extractions.jsonl. (ii) No.of Tickets processed & Written to the JSONL File: 150
 
 3. **Outcome Counts:** {'valid_on_first_attempt': 118, 'valid_after_one_retry': 28, 'manual_review': 4}
 
@@ -972,7 +1039,6 @@ Pydantic Demonstration with 3 Hand-Made Inputs:
 **===== Task-4.(a) : CHUNK - REPORT =====**
 
 **1. Chunks per File (size=400, overlap=60):**
-
 | Policy file | Chunks |
 |---|---|
 | cancellation_policy.txt | 2 |
@@ -986,7 +1052,12 @@ Pydantic Demonstration with 3 Hand-Made Inputs:
 
 **===== Task-4.(b) : EMBED & STORE - REPORT =====**
 
-**1. Embedding Function Used:** SentenceTransformerEmbeddingFunction(model_name='all-MiniLM-L6-v2')
+**1.a. When Sentence-Transformers is Available:**<br>
+**Embedding Function Used:** SentenceTransformerEmbeddingFunction(model_name='all-MiniLM-L6-v2').
+
+**1.b. When Sentence-Transformers is Not Available:**<br>
+(i) [RAG] Sentence-Transformers Unavailable. (The sentence_transformers python package is not installed. Please install it wit); So using Chroma's ONNXMiniLM_L6_V2 instead.
+**Embedding Function Used:** ONNXMiniLM_L6_V2 (Chroma built-in, Same Model)
 
 **2. Embed & Store.** - The 13 chunks are embedded and stored in an in-memory ChromaDB collection (`chromadb.Client()`). The collection uses **cosine distance**, set explicitly because Chroma's default can be squared L2, so similarity is reported as 1 − distance. Each chunk has a unique id of the form `<file name>-<chunk number>` (for example `cancellation_policy.txt-0`) and the metadata `{source, chunk}`.
 
@@ -1010,18 +1081,18 @@ Pydantic Demonstration with 3 Hand-Made Inputs:
 **3. Keyword Baseline Top-1 Correct:** 9 of 12
 
 
-**4. Q & A:**
+**4. === Task-4.(c): Q & A ===**
 
-**Q1**: Explain in Two Sentences why Meaning-based search beats Keyword matching on these Questions?
+**Q1**: Explain in Two Sentences why Meaning-based search beats Keyword matching on these Questions?<br>
 **A1**: Meaning-based search beat keyword matching because the questions are worded differently from the policies (for example "money deducted" against "amount debited"), so shared filler words can pull a keyword count towards the wrong file. Embeddings compare meaning instead of exact words, and found the right file for all 12.
 
-**Q2**: Which of the Four Unanswerable Questions comes closest to being mistaken for an Answerable One and Why.?
+**Q2**: Which of the Four Unanswerable Questions comes closest to being mistaken for an Answerable One and Why.?<br>
 **A2**: The Unanswerable Question that comes closest to passing for a real one is "Is international roaming available on the mobile app?" (0.304). It uses everyday service words, such as app and available, that the policies also use, so it lands near genuine policy text even though no policy answers it.
 
 
 **===== Task-4.(d) : CALIBRATE & GROUND - REPORT =====**
 
-**1. Top-1 Similarity Ranges, Gap & Rejection Threshold:** 
+**1. Top-1 Similarity Ranges, Gap & Rejection Threshold:**
       (i) Lowest Answerable Top-1 Similarity: 0.334
      (ii) Highest UnAnswerable Top-1 Similarity: 0.304
     (iii) Gap Margin b/w 2 Ranges: +0.030
@@ -1037,17 +1108,17 @@ Pydantic Demonstration with 3 Hand-Made Inputs:
 
    **Inference:** The grounded setup is the only one I would put in front of a Support Agent. The Ungrounded one answers everything, including questions about Cricket and Recipes, and gets the Policy details wrong.
 
-**3. Output of this Step:** Saved the results to outputs/rag_eval.csv: 16 rows
+**3. Output-Save of this Task:** Saved the results to '**outputs/rag_eval.csv**'. No.of Rows written to the CSV File: 16 Rows
 
 
 **===== Task-4.(e) : CHUNK SIZE EXPERIMENT - REPORT =====**
 
-**1. Rebuild with (size=200, overlap=30):**
+**1. Rebuild with (size=200, overlap=30):**<br>
    (i) Chunk Count: 25
   (ii) Expected Corrected Facts in the Top-3 Chunks: 11 of 12
  (iii) Grounded Answers containing the Expected Fact: 8 of 12
 
-**2. Q & A:**
+**2. === Task-4(e) : Q & A ===**
 
 **For Ref. to Answer the Question:**
 | Setting | Chunks | Fact in Top-3 Chunks | Grounded Answers containing the Fact |
@@ -1055,7 +1126,7 @@ Pydantic Demonstration with 3 Hand-Made Inputs:
 | 400 / 60 | 13 | 12 of 12 | 12 of 12 |
 | 200 / 30 | 25 | 11 of 12 | 8 of 12 |
 
-**Q**: Explain in Two Sentences why Smaller Chunks lost information?
+**Q**: Explain in Two Sentences why Smaller Chunks lost information?<br>
 **A**: Smaller Chunks lost information because a 200-Character Chunk often holds only part of a Sentence, so the fact and the words that tie it to the question get split across Chunks, and one fact dropped out of the top 3 completely. Even when the fact was retrieved, the Assistant sometimes picked a Cut-Off Fragment, which is why Four answers lost it.
 
     
@@ -1065,13 +1136,18 @@ Pydantic Demonstration with 3 Hand-Made Inputs:
 
 
 **===== Task-5 : BUILD a VALIDATED BRIEF - REPORT =====**
+
+**When Sentence-Transformers is Available:**<br>
 Loading weights: 100%|█████████████████████████████████████████████████████████| 103/103 [00:00<00:00, 3216.99it/s]
 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
 
+**When Sentence-Transformers is Not Available:**<br>
+[RAG] Sentence-Transformers Unavailable. (The sentence_transformers python package is not installed. Please install it wit); So using Chroma's ONNXMiniLM_L6_V2 instead.
 
-**===== Task-5 : WRITE THE RESULTS =====**
-(i) Saved the Processed Subscribers to outputs/retention_briefs.jsonl. 
-(ii) No.of Processed Subscribers: 15
+
+**===== Task-5 : SAVE(WRITE) THE RESULTS =====**
+
+**Output-Save of this Task:** Saved the Processed Subscribers to '**outputs/retention_briefs.jsonl**'. No.of Processed Subscribers written to the JSONL File: 15
 
 
 ===== Task-5 : PRINT THE REPORT =====

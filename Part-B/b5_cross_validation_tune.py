@@ -14,6 +14,7 @@ Run     : python b5_cross_validation_tune.py   (The Random-Forest Grid takes a m
 Note    : Neither Validation nor Test Rows are used here.
 """
 
+
 import os
 import sys
 from pathlib import Path
@@ -23,6 +24,7 @@ import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import GridSearchCV, StratifiedKFold
+
 
 # --- Make the Project Root Importable and the Working Directory ---
 ROOT = Path(__file__).resolve().parent.parent
@@ -52,6 +54,7 @@ def run_grid(pipeline, param_grid, X_train, y_train):
     n_jobs=-1 uses all CPU cores. If it gives a worker/permission error on
     your machine, change it to n_jobs=1 (same results, just slower).
     """
+
     search = GridSearchCV(pipeline, param_grid, scoring="f1",
                           cv=make_cv(), n_jobs=-1)
     return search.fit(X_train, y_train)
@@ -64,9 +67,10 @@ def report(name, search):
         name: label for the printout.
         search: a fitted GridSearchCV.
     """
+
     n_combinations = len(search.cv_results_["params"])
     best_std = search.cv_results_["std_test_score"][search.best_index_]
-    print(f"\n===== {name} - Tuning Report =====\n")
+    print(f"\n{name} Tuning:\n")
     print(f"Combinations: {n_combinations}")
     print(f"Model Fits: {n_combinations * N_SPLITS}")
     print(f"Best Parameters: {search.best_params_}")
@@ -76,12 +80,15 @@ def report(name, search):
 def main():
     """Tune Both Models on the Training Rows and Save the best Pipelines."""
 
+    print(f"===== PART-B - TASK-5 : CROSS-VALIDATION & HYPERPARAMETER TUNING(USING GRIDSEARCH-CV[StratifiedKFold]) - REPORTS =====")
+
+    # --- (a). Load the Training Rows Only (Validation and Test Rows Stay Untouched) ---
     train_df, _, _ = ft.make_splits(ft.load_modelling_table())    # Only Train is used
     X_train, y_train = train_df[ft.FEATURES], train_df[ft.TARGET]
+    
 
-    print(f"===== LOGISTIC-REGRESSION & RANDOM-FOREST PIPELINES - TUNING(USING GRIDSEARCH-CV[StratifiedKFold]) REPORTS =====")
-
-    # ---- Logistic Regression: C in {0.01, 0.1, 1, 10, 100}
+    # --- (b). Tune Logistic Regression: C in {0.01, 0.1, 1, 10, 100} ---
+    print(f"\n\n===== Task-5.(a) : LOGISTIC-REGRESSION TUNING - REPORT =====")
     lr_search = run_grid(
         ft.make_model_pipeline(LogisticRegression(max_iter=1000)),
         {"model__C": [0.01, 0.1, 1, 10, 100]},
@@ -89,9 +96,10 @@ def main():
     report("Logistic Regression", lr_search)
     per_c = pd.DataFrame({"C": lr_search.cv_results_["param_model__C"],
                           "mean_cv_f1": lr_search.cv_results_["mean_test_score"].round(3)})
-    print(f"\nMean CV_F1 for every C:\n{per_c.to_string(index=False)}")
+    print(f"\nMean CV_F1 for every C :\n{per_c.to_string(index=False)}")
 
-    # ---- Random Forest: 3 x 5 x 3 = 45 combinations
+    # --- (c). Tune Random Forest: 3 x 5 x 3 = 45 combinations ---
+    print(f"\n\n===== Task-5.(b) : RANDOM-FOREST TUNING - REPORT =====")
     rf_search = run_grid(
         ft.make_model_pipeline(RandomForestClassifier(random_state=ft.RANDOM_STATE)),
         {"model__n_estimators": [50, 100, 150],
@@ -100,14 +108,14 @@ def main():
         X_train, y_train)
     report("Random Forest", rf_search)
 
-    # ---- Save the Best(already Refitted on All Training rows) Pipelines
-    print("\n\n===== Task-5 : Output of this Task =====\n")
+    # ---- (d). Save the Two Best(already Refitted on All Training rows) Pipelines ---
+    print("\n\n===== Task-5.(c) : SAVE THE OUTPUT RESULTS TO FILE - REPORT =====\n")
     os.makedirs("outputs", exist_ok=True)
     joblib.dump({"logistic_regression": lr_search.best_estimator_,
                  "random_forest": rf_search.best_estimator_},
                 "outputs/tuned_models.joblib")                     
     # joblib.dump() saves the two best pipelines to a file, which is used by b6 and b7.
-    print("***Output-Summary: Saved the results to Outputs/tuned_models.joblib")
+    print("Output-Save of this Task: Saved the results to 'outputs/tuned_models.joblib'.")
 
 
 if __name__ == "__main__":

@@ -1,4 +1,8 @@
 """
+====================================================================
+Capstone Project: Tata Play Subscriber Retention & Support Copilot
+====================================================================
+
 d2_prompt_design_ticket_classifier.py  --  Part-D, Task-2: Prompt Design and Few-Shot Classification
 =======================================================================================
 Purpose : Classify the 146 readable Tickets with Three System Prompts
@@ -149,7 +153,7 @@ def main():
     print(f"===== PART-D - TASK-2 : PROMPT DESIGN & FEW-SHOT CLASSIFICATION - REPORTS =====")
 
 
-    # -- (a) Load and Prepare the Data --
+    # --- (a). Load and Prepare the Data ---
     print(f"\n\n===== Task-2.(a) : LOAD AND PREPARE THE DATA - REPORT =====\n")
     tickets = pd.read_csv("data/raw/tickets.csv")
     tickets = tickets[tickets["text"].str.strip() != "..."].reset_index(drop=True)
@@ -159,31 +163,31 @@ def main():
     chain = build_chain()
 
 
-    # -- (b.1) Run the Three Prompts (Weak, Zero-Shot, Few-Shot) --
+    # --- (b.1). Run the Three Prompts (Weak, Zero-Shot, Few-Shot) ---
     weak, rl_weak = classify_all(chain, WEAK_PROMPT, tickets)
     zero, rl_zero = classify_all(chain, ZERO_SHOT_PROMPT, tickets)
     few, rl_few = classify_all(chain, build_few_shot_prompt(examples), tickets)
 
 
-    # -- (b.2) Score each Prompt (Valid Labels, Accuracy, Rate Limits Recovered) --
+    # --- (b.2). Score each Prompt (Valid Labels, Accuracy, Rate Limits Recovered) ---
     print(f"\n\n===== Task-2.(b) : SCORE EACH PROMPT (VALID LABELS, ACCURACY, RATE LIMITS RECOVERED) - REPORT =====")
     print()
-    score("Weak", weak, tickets, rl_weak)
-    score("Zero-Shot", zero, tickets, rl_zero)
-    score("Few-Shot", few, tickets, rl_few)
+    score("1. Weak", weak, tickets, rl_weak)
+    score("2. Zero-Shot", zero, tickets, rl_zero)
+    score("3. Few-Shot", few, tickets, rl_few)
 
 
-    # -- (c) Save the Results to File --
-    print("\n\n===== Task-2.(c) : SAVE THE RESULTS TO FILE - REPORT =====")
+    # --- (c). Save the Results to File ---
+    print("\n\n===== Task-2.(c) : SAVE THE OUTPUT RESULTS TO FILE - REPORT =====")
     result = pd.DataFrame({"ticket_id": tickets["ticket_id"],
                            "true_category": tickets["true_category"],
                            "zero_shot": zero, "few_shot": few})
     os.makedirs("outputs", exist_ok=True)
     result.to_csv("outputs/ticket_classification.csv", index=False)
-    print(f"\n***Output-Summary: Saved the results to outputs/ticket_classification.csv. No.of Rows: {len(result)} rows")
+    print(f"\nOutput-Save of this Task: Saved the results to 'outputs/ticket_classification.csv'. No.of Rows written to the CSV File: {len(result)} rows")
 
 
-    # -- (d) Show the 4 Tickets Few-Shot still gets Wrong --
+    # --- (d). Show the 4 Tickets Few-Shot still gets Wrong ---
     print("\n\n===== Task-2.(d) : SHOW THE 4 TICKETS THAT FEW-SHOT STILL GETS WRONG - REPORT =====")
     wrong = result[result["few_shot"] != result["true_category"]]
     print(f"\nNo. of Tickets, the Few-Shot Prompt still gets Wrong: {len(wrong)}\n")

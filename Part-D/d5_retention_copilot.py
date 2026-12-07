@@ -1,4 +1,8 @@
 """
+====================================================================
+Capstone Project: Tata Play Subscriber Retention & Support Copilot
+====================================================================
+
 d5_retention_copilot.py  --  Part-D, Task-5: The Retention Copilot
 =====================================================
 Purpose : For each of the 15 subscribers in outputs/retention_priority.csv,
@@ -378,25 +382,24 @@ def main():
 
     print(f"===== PART-D - TASK-5 : RETENTION COPILOT - REPORTS =====")
 
-    # -- Initialize --
+    # --- (a). Initialize --
     ids = pd.read_csv(PRIORITY_PATH)["subscriber_id"].tolist()
     mock_llm.reset()
     llm_client.reset_stats()
 
-    # -- Build a Validated Brief for Each Subscriber (Task-5, Parts i to vi) --
+    # --- (b). Build a Validated Brief for Each Subscriber (Task-5, Parts i to vi) ---
     print(f"\n\n===== Task-5 : BUILD a VALIDATED BRIEF - REPORT =====")
     results = [build_brief(sid) for sid in ids]
 
-    # -- Write the Results File(outputs/retention_briefs.jsonl) --
-    print(f"\n\n===== Task-5 : WRITE THE RESULTS =====")
+    # --- (c). Write the Results File(outputs/retention_briefs.jsonl) ---
+    print(f"\n\n===== Task-5 : SAVE(WRITE) THE RESULTS =====")
     os.makedirs("outputs", exist_ok=True)
     with open(OUT_PATH, "w", encoding="utf-8") as f:
         for r in results:
             f.write(json.dumps(r) + "\n")
-    print(f"\n(i) Saved the Processed Subscribers to {OUT_PATH}",
-          f"\n(ii) No.of Processed Subscribers: {len(results)}")
+    print(f"\nOutput-Save of this Task: Saved the Processed Subscribers to '{OUT_PATH}'. No.of Processed Subscribers written to the JSONL File: {len(results)}")
 
-    # -- Print the Report(Valid Count, Per Band, Per Action, Rule Check) --
+    # --- (d). Print the Report(Valid Count, Per Band, Per Action, Rule Check) ---
     print(f"\n\n===== Task-5 : PRINT THE REPORT =====")
     print_report(results)
 

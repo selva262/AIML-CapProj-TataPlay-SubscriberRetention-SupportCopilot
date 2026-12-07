@@ -1,11 +1,15 @@
 """
+====================================================================
+Capstone Project: Tata Play Subscriber Retention & Support Copilot
+====================================================================
+
 c4_revenue_at_risk.py  --  Part-C, Task-4: Revenue at risk
 ===========================================================
-Purpose : For the 480 Test Subscribers, Predict next-cycle Recharge with the
+Purpose : For the 480 Test Subscribers, Predict Next-Cycle Recharge with the
           best Ridge Pipeline (for EVERY Test Subscriber, including those who
-          left), Multiply by the Churn Probability, and Write the 15 largest
+          Left), Multiply by the Churn Probability, and Write the 15 largest
           Revenue-at-Risk Subscribers.
-Reads   : outputs/test_scores.csv (Part B), outputs/ridge_spend_model.joblib (c2),
+Reads   : outputs/test_scores.csv (Part-B), outputs/ridge_spend_model.joblib (c2),
           outputs/segments.csv (c1), data/clean/subscribers.csv
 Writes  : outputs/retention_priority.csv
 Run     : python PART-C/c4_revenue_at_risk.py
@@ -60,28 +64,31 @@ def build_priority_table():
 def main():
     """Write the top-15 list and print the numbers the README needs."""
 
-    print(f"===== PART-C,TASK-4: REVENUE AT RISK - REPORTS =====")
+    print(f"===== PART-C - TASK-4 : REVENUE AT RISK - REPORTS =====")
 
-    print("\n\n===== Task-4: COMPUTE 'REVENUE-AT-RISK' - REPORT =====")
+    # --- (a) Build the Revenue-at-Risk Table for all 480 Test Subscribers ---
+    print("\n\n===== Task-4 : COMPUTE 'REVENUE-AT-RISK' - REPORT =====")
     table = build_priority_table()
-    print("\n *** Info: For all the 480 Test-Subscribers, Predicted next-cycle recharge with the best Ridge Pipeline and Computed 'Revenue-at-Risk(INR)' Successfully.")
+    print("\n1. Info: For all the 480 Test-Subscribers, Predicted next-cycle recharge with the best Ridge Pipeline and Computed 'Revenue-at-Risk(INR)' Successfully.")
     top = table.head(TOP_N)[["subscriber_id", "churn_probability",
                              "predicted_next_recharge_inr", "revenue_at_risk_inr",
                              "segment_name", "churned"]]
-    print("\nTop-15 'Highest - Revenue-at-Risk' Subscribers List:")
+    print("\n2. Top-15 'Highest - Revenue-at-Risk' Subscribers List:")
     print(top.to_string(index=False))
 
-    print("\n\n===== Task-4: SUM OF 'REVENUE AT RISK' & ACTUAL CHURNED - REPORT =====")
-    print(f"\n*** Sum of 'Revenue at Risk' (Top-{TOP_N}): INR {top['revenue_at_risk_inr'].sum():,.2f}")
-    print(f"*** Of these Top-{TOP_N} Subscribers, Actual Churned Subscibers are: {int(top['churned'].sum())}"
+    # --- (b) Print the Sum of Revenue-at-Risk and Actual Churned Subscribers ---
+    print("\n\n===== Task-4 : SUM OF 'REVENUE AT RISK' & ACTUAL CHURNED - REPORT =====")
+    print(f"\n1. Sum of 'Revenue at Risk' (Top-{TOP_N}): INR {top['revenue_at_risk_inr'].sum():,.2f}")
+    print(f"\n2. Of these Top-{TOP_N} Subscribers, Actual Churned Subscibers are: {int(top['churned'].sum())}"
               f"  (Base Rate in the Test-Set is about 21%)")
     assert int(top["churned"].sum()) >= 12, "Bar not met: at least 12 of 15 must have churned"
-    print("*** Assertion Status: Set-Bar Met - Atleast 12 of the 15 are Churned")
-    
-    print("\n\n===== Task-4 : Output of this Task =====")
+    print("\n3. Assertion Status: Set-Bar Met - Atleast 12 of the 15 are Churned")
+
+    # --- (c) Save the Top-15 List to CSV ---
+    print("\n\n===== Task-4 : Save the Output Results =====")
     os.makedirs("outputs", exist_ok=True)
     top.to_csv("outputs/retention_priority.csv", index=False)
-    print("\n***Output-Summary: Saved the Top-15 'Highest - Revenue-at-Risk' Subscribers List to 'outputs/retention_priority.csv'.")
+    print("\nOutput-Save of this Task: Saved the Top-15 'Highest - Revenue-at-Risk' Subscribers List to 'outputs/retention_priority.csv'.")
 
     
 

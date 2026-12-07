@@ -172,7 +172,7 @@ def build_preprocessor(numeric=None, categorical=None):
 
 
 def make_model_pipeline(estimator, numeric=None, categorical=None):
-    """Bundle the Preprocessor and a Model into one Pipeline.
+    """Bundle the Preprocessor and a Model into One Pipeline.
 
     The Steps are named "prep" and "model" in every Pipeline of this project,
     so later code can always find them with pipeline.named_steps["prep"].

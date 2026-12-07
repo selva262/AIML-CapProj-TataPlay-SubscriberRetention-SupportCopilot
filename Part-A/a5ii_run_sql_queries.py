@@ -3,19 +3,21 @@
 Capstone Project: Tata Play Subscriber Retention & Support Copilot
 ====================================================================
 
-a5_run_sql_queries.py  --  Part-A, Step-4: Run the four SQL queries from Python
+a5ii_run_sql_queries.py  --  Part-A, Step-5(ii): Run the four SQL queries from Python
 ===========================================================================
 Purpose : Run sql/queries.sql against data/tataplay.db, print each result,
           and confirm one row of Q1 with an independent pandas calculation.
 Reads   : sql/queries.sql, data/tataplay.db, data/clean/*.csv
 Writes  : Nothing (Prints the Results to the Terminal, Manually copy-paste the output to README.md)
-Run     : python a5_run_sql_queries.py
+Run     : python a5ii_run_sql_queries.py
 """
+
 
 import re
 import sqlite3
 
 import pandas as pd
+
 
 # ======================================================================
 # 1. BASIC CONFIGURATION
@@ -41,6 +43,7 @@ def load_queries(path):
     Returns:
         A dict like {"Q1": "SELECT ...", "Q2": "SELECT ...", ...}.
     """
+
     text = open(path, encoding="utf-8").read()
     parts = re.split(r"^-- (Q\d)\b.*$", text, flags=re.M)
     # parts = [header, "Q1", body1, "Q2", body2, ...]
@@ -54,6 +57,7 @@ def run_query(con, sql):
         con: an open sqlite3 connection.
         sql: the SQL text of one query.
     """
+
     return pd.read_sql_query(sql, con)
 
 
@@ -62,6 +66,7 @@ def run_query(con, sql):
 # ======================================================================
 def show_q1(con, queries):
     """Q1: Revenue by Plan, plus a Independent Pandas Cross-Check of One Row(Premium)."""
+
     q1 = run_query(con, queries["Q1"])
     print("Q1 - Revenue by Plan (SQL):\n", q1)
 
@@ -80,6 +85,7 @@ def show_q1(con, queries):
 
 def show_q2(con, queries):
     """Q2: Subscribers who never had a Successful Recharge."""
+
     q2 = run_query(con, queries["Q2"])
     print("\nQ2 - Subscribers who Never Successfully Recharged:", len(q2),
           "| of whom 'tenure_months = 0' is:", (q2["tenure_months"] == 0).sum())
@@ -87,6 +93,7 @@ def show_q2(con, queries):
 
 def show_q3(con, queries):
     """Q3: City rankings. Prints Rank-1 counts per city and Kolkata's First Four Rows."""
+
     q3 = run_query(con, queries["Q3"])
     print("\nQ3 - Subscribers with RANK() = 1, per City:")
     print(q3[q3["rnk"] == 1].groupby("city").size())
@@ -98,6 +105,7 @@ def show_q3(con, queries):
 
 def show_q4(con, queries):
     """Q4: Running Total of Successful Recharges for the Subscriber TP00010."""
+
     q4 = run_query(con, queries["Q4"])
     print("\nQ4 - Running Total for the Subscriber TP00010:\n", q4)
 
@@ -107,6 +115,8 @@ def show_q4(con, queries):
 # ======================================================================
 def main():
     """Open the Database, Run all Four queries and Print the Results."""
+
+    # --- (1). Load the SQL Queries, Connect to the Database & Show the Results ---
     queries = load_queries(SQL_PATH)
     con = sqlite3.connect(DB_PATH)
     show_q1(con, queries)

@@ -1,4 +1,8 @@
 """
+====================================================================
+Capstone Project: Tata Play Subscriber Retention & Support Copilot
+====================================================================
+
 d1_client_demo.py  --  Part-D, Task-1: demonstrate llm_client.py
 ================================================================
 Purpose : Show, with the counters reset before each demo, that
@@ -90,19 +94,19 @@ def main():
 
     print(f"===== PART-D - TASK-1 : 'RELIABILE CLIENT FOR CHAT API' DEMONSTRATION - REPORTS =====")
 
-    # -- (a) Error Codes - Demo --
+    # --- (a). Error Codes - Demo ---
     print(f"\n\n===== Task-1.(a) : 'ERROR CODES' DEMO - REPORT =====\n")
     demo_error_codes()
 
-    # -- (b) Response Length - Demo --
+    # --- (b). Response Length - Demo ---
     print(f"\n\n===== Task-1.(b) : 'MODEL'S RESPONSE(REPLY) TEXT LENGTH' DEMO - REPORT =====\n")
     demo_length()
 
-    # -- (c) No Memory - Demo --
+    # --- (c). No Memory - Demo ---
     print(f"\n\n===== Task-1.(c) : 'NO MEMORY FOR MODEL' DEMO - REPORT =====\n")
     demo_no_memory()
 
-    # -- (d) Rate Limit - Demo --
+    # --- (d). Rate Limit - Demo ---
     print(f"\n\n===== Task-1.(d) : 'RATE LIMITED RESPONSES' DEMO - REPORT =====\n")
     demo_rate_limit()
 

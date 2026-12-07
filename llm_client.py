@@ -1,4 +1,8 @@
 """
+====================================================================
+Capstone Project: Tata Play Subscriber Retention & Support Copilot
+====================================================================
+
 llm_client.py  --  A Reliable Client for the Chat-Completion API
 ================================================================
 Purpose : One Function, call_llm(), that every Part-D Script uses to Talk to

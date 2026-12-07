@@ -16,11 +16,13 @@ Note: This script only READS and REPORTS. It does not modify or fix any data.
 Run     : python a2_data_audit.py
 """
 
+
 import io
 from contextlib import redirect_stdout
 from pathlib import Path
 
 import pandas as pd
+
 
 # =============================================================================
 # 1. BASIC CONFIGURATION
@@ -40,20 +42,21 @@ def audit_table(name, df):
         name: a label for the table, used in the printed heading.
         df:   the pandas DataFrame to audit.
     """
-    print(f"\n===== {name} =====\n")
+
+    print(f"\n{name} :")
 
     # Size of the Table: (Number of Rows, Number of Columns)
-    print("Shape:", df.shape)
+    print("\n1. Shape:", df.shape)
 
     # Data type of each Column (int, float, text, etc.)
-    print("\ndtypes:\n", df.dtypes)
+    print("\n2. Data Types(dtypes):\n", df.dtypes)
 
     # Missing Values: Count and Percentage per Column
     missing = pd.DataFrame({
         "Missing": df.isna().sum(),                    # count of blanks per column
         "Percent(%)": (df.isna().mean() * 100).round(2),      # percentage of blanks per column
     })
-    print("\nMissing Values:\n", missing)
+    print("\n3. Missing Values:\n", missing)
 
 
 
@@ -66,29 +69,27 @@ def subscriber_figures(subs):
     Args:
         subs: the raw subscribers DataFrame.
     """
-    print("\n\n===== Subscribers CSV Figures =====\n")
+
+    print("\nSubscribers CSV Figures :")
 
     # --- Volume and Duplicates ---
-    print("Total Rows:", len(subs))                                           # Total Records
-    print("Exact Duplicate Rows:", subs.duplicated().sum())             # Fully Identical Rows
-    print("Distinct subscriber_id:", subs["subscriber_id"].nunique())   # Should Equal Rows if IDs are Unique
+    print("1. Total Rows:", len(subs))                                         
+    print("2. Exact Duplicate Rows:", subs.duplicated().sum())
+    print("3. Distinct 'subscriber_id':", subs["subscriber_id"].nunique())
 
     # --- Age Checks ---
-    print("Blank age:", subs["age"].isna().sum())                        # Missing Ages
-    # An Age below 10 or above 100 is impossible, so we count it as bad data.
-    print("Age outside 10Y-100Y:", ((subs["age"] < 10) | (subs["age"] > 100)).sum())
+    print("4. Blank 'age':", subs["age"].isna().sum())                        
+    print("5. Age outside '10Y-100Y':", ((subs["age"] < 10) | (subs["age"] > 100)).sum())
     
     # --- Other Missing Values ---
-    print("Blank payment_mode:", subs["payment_mode"].isna().sum())
+    print("6. Blank 'payment_mode':", subs["payment_mode"].isna().sum())
 
     # --- Inconsistent Text Spellings ---
-    # If "Mumbai", "mumbai", "MUMBAI " are all present, each counts as separate,
-    # So a high number here hints at messy spellings needing cleanup.
-    print("Distinct Raw City Spellings:", subs["city"].nunique())
-    print("Distinct Raw auto_renew Spellings:", subs["auto_renew"].nunique())            # e.g. Yes/Y/yes/TRUE
+    print("7. Distinct Raw City Spellings:", subs["city"].nunique())
+    print("8. Distinct Raw 'auto_renew' Spellings:", subs["auto_renew"].nunique())
 
     # --- Missing Target-related Value ---
-    print("Blank next_cycle_recharge_inr:", subs["next_cycle_recharge_inr"].isna().sum())   
+    print("9. Blank 'next_cycle_recharge_inr':", subs["next_cycle_recharge_inr"].isna().sum())   
 
 
 # =============================================================================
@@ -101,27 +102,24 @@ def recharge_figures(rech, subs):
         rech: the raw recharges DataFrame.
         subs: the raw subscribers DataFrame (used to detect orphan rows).
     """
-    print("\n===== Recharges CSV Figures =====\n")
+
+    print("\nRecharges CSV Figures :")
 
     # --- Volume and Duplicates ---
-    print("Total Rows:", len(rech))                                       # Total Records
-    print("Exact Duplicate Rows:", rech.duplicated().sum())          # Fully Identical Rows
-    print("Distinct recharge_id:", rech["recharge_id"].nunique())   # Should Equal Rows if IDs are Unique
+    print("1. Total Rows:", len(rech))                                       
+    print("2. Exact Duplicate Rows:", rech.duplicated().sum())         
+    print("3. Distinct 'recharge_id':", rech["recharge_id"].nunique())
 
     # --- Amount Column: Find Values that are not proper numbers ---
-    # errors="coerce" turns anything Non-Numeric (e.g. "Rs.199", "abc") into NaN,
-    # So counting NaN afterwards tells us how many bad entries exist.
     amount_num = pd.to_numeric(rech["amount_inr"], errors="coerce")
-    print("amount_inr not Plain Numbers:", amount_num.isna().sum())
+    print("4. 'amount_inr' not Plain Numbers:", amount_num.isna().sum())
 
     # --- Inconsistent Text Spellings ---
-    print("Distinct Raw Status Spellings:", rech["status"].nunique())   # e.g. Success/success/SUCCESS   
+    print("5. Distinct Raw Status Spellings:", rech["status"].nunique())
 
     # --- Orphan Check (Referential Integrity) ---
-    # An "orphan" is a recharge whose subscriber_id does not exist in the subscribers table.
-    # isin() checks membership; ~ flips it, so we count the IDs that are NOT found.
     orphans = ~rech["subscriber_id"].isin(subs["subscriber_id"])
-    print("Orphan subscriber_id Rows:", orphans.sum())
+    print("6. Orphan 'subscriber_id' Rows:", orphans.sum())
 
 
 # =============================================================================
@@ -129,12 +127,22 @@ def recharge_figures(rech, subs):
 # =============================================================================
 def main():
     """Load the raw files, and print the full audit report, and save the printed reports manually to the README.md."""
+
+    print(f"===== PART-A - TASK-2 : RAW DATA AUDIT - REPORTS =====")
+
     subs = pd.read_csv(SUBS_PATH)
     rech = pd.read_csv(RECH_PATH)
 
+    # --- (a). Generic Audit for Both Tables ---
+    print(f"\n\n===== Task-2.(a) : GENERIC AUDIT FOR SUBSCRIBERS CSV - REPORT =====")
     audit_table("Subscribers CSV Audit", subs)
+    print(f"\n\n===== Task-2.(b) : GENERIC AUDIT FOR RECHARGES CSV - REPORT =====")
     audit_table("Recharges CSV Audit", rech)
+
+    # --- (b). Specific Quality Checks for Each Table ---
+    print(f"\n\n===== Task-2.(c) : SPECIFIC QUALITY CHECKS FOR SUBSCRIBERS CSV - REPORT =====")
     subscriber_figures(subs)
+    print(f"\n\n===== Task-2.(d) : SPECIFIC QUALITY CHECKS FOR RECHARGES CSV - REPORT =====")
     recharge_figures(rech, subs)
 
 

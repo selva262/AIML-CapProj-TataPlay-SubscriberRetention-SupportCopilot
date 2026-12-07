@@ -63,15 +63,15 @@ def logistic_coefficients(lr_pipeline):
 def main():
     """Run Task 7: explain, persist, reload-check and write test_scores.csv."""
 
+    print(f"===== PART-B - TASK-7 : EXPLAIN, PERSIST AND SCORE - REPORTS =====")
+
     _, _, test_df = ft.make_splits(ft.load_modelling_table())
     X_test = test_df[ft.FEATURES]
     models = joblib.load("outputs/tuned_models.joblib")
     selection = json.load(open("outputs/selection.json"))
     selected = selection["selected_model"]
 
-    print(f"===== PART-B,TASK-7: EXPLAIN, PERSIST AND SCORE - REPORTS =====")
-
-    # -- (a) Explanations --
+    # --- (a). Explanations ---
     print(f"\n===== Task-7.(a) : EXPLANATIONS - REPORT =====\n")
     print("Top 5 Random-Forest Feature-Importances:")
     print(top_forest_features(models["random_forest"]).to_string())
@@ -82,19 +82,19 @@ def main():
         print(f"{name:<28} {coefs[name]:+.2f}")
 
 
-    # --- (b) Persist and Prove an Exact Reload --
+    # --- (b). Persist and Prove an Exact Reload ---
     print(f"\n\n===== Task-7.(b) : PERSIST AND RELOAD - REPORT =====")
     pipeline = models[selected]
     joblib.dump(pipeline, "outputs/churn_model.joblib")
     reloaded = joblib.load("outputs/churn_model.joblib")
     same_labels = np.array_equal(pipeline.predict(X_test), reloaded.predict(X_test))
     same_proba = np.array_equal(pipeline.predict_proba(X_test), reloaded.predict_proba(X_test))
-    print(f"\n***Summary-1: Saved the results to outputs/churn_model.joblib. Selected-Model is :  {selected}")
-    print(f"\n***Summary-2: (Reloaded Model reproduces the Original Test Predictions exactly) - ? : {same_labels and same_proba}")
+    print(f"\n1. Output-Save of this Task: Saved the results to 'outputs/churn_model.joblib'. Selected-Model is :  '{selected}'.")
+    print(f"\n2. Summary: (Reloaded Model reproduces the Original Test Predictions exactly) - ? : '{same_labels and same_proba}'")
     assert same_labels and same_proba
 
 
-    # -- (c) Test Scores for Part-C --
+    # --- (c). Test Scores for Part-C ---
     print(f"\n\n===== Task-7.(c) : TEST SCORES - REPORT =====")
     scores = pd.DataFrame({
         "subscriber_id": test_df["subscriber_id"].to_numpy(),
@@ -103,9 +103,10 @@ def main():
     })
     print(f"\nTest-Scores are: Rows - {scores.shape[0]}, Columns - {list(scores.columns)}")
 
-    print("\n\n===== Task-7 : Output of this Task =====\n")
+    # --- (d). Save the Test Scores for Part-C ---
+    print("\n\n===== Task-7.(d) : Save the Output Results =====\n")
     scores.to_csv("outputs/test_scores.csv", index=False)
-    print(f"***Output-Summary: Saved the results to outputs/test_scores.csv.")
+    print(f"Output-Save of this Task: Saved the results to 'outputs/test_scores.csv'.")
 
 
 if __name__ == "__main__":

@@ -1,4 +1,8 @@
 """
+====================================================================
+Capstone Project: Tata Play Subscriber Retention & Support Copilot
+====================================================================
+
 d4_rag_policy_assist_eval.py  --  Part-D, Task-4: Evaluate the Retrieval-Augmented Assistant
 ==============================================================================
 Purpose : (a) Chunk Counts, (c) Retrieval Accuracy and Keyword Baseline,
@@ -187,7 +191,7 @@ def save_csv(rows, grounded_answers, ungrounded_answers):
     })
     os.makedirs("outputs", exist_ok=True)
     out.to_csv("outputs/rag_eval.csv", index=False)
-    print("\n3. Saved the results to outputs/rag_eval.csv. No.of Rows:", len(out))
+    print(f"\n3. Output-Save of this Task: Saved the results to 'outputs/rag_eval.csv'. No.of Rows written to the CSV File: {len(out)} Rows")
 
 
 # ======================================================================
@@ -233,25 +237,25 @@ def main():
 
     print(f"===== PART-D - TASK-4 : RETRIEVAL-AUGMENTED POLICY ASSISTANT EVALUATION - REPORTS =====")
 
-    # -- Load Policy Evaluation 16 Questions --
+    # --- Load Policy Evaluation 16 Questions ---
     ev = pd.read_csv("data/raw/policy_eval.csv", keep_default_na=False)
 
-    # -- (a) Chunk --
+    # --- (a). Chunk ---
     print(f"\n\n===== Task-4.(a) : CHUNK - REPORT =====")
     report_chunks()
 
-    # -- (b) Embed & Store --
+    # --- (b). Embed & Store ---
     print(f"\n\n===== Task-4.(b) : EMBED & STORE - REPORT =====")
-    # -- Choose Embedding Function - Half-Part of (b) Embed & Store --
+    # --- Choose Embedding Function - Half-Part of (b) Embed & Store ---
     _, embedder_name = rag.get_embedding_function()
     print("\nEmbedding Function Used:", embedder_name)
     collection = rag.build_collection(400, 60)
 
-    # -- (c) Evaluate Retrieval --
+    # --- (c). Evaluate Retrieval ---
     print(f"\n\n===== Task-4.(c) : EVALUATE RETRIEVAL - REPORT =====")
     rows = evaluate_retrieval(ev, collection)
 
-    # -- (d) Calibrate & Ground --
+    # --- (d). Calibrate & Ground ---
     print(f"\n\n===== Task-4.(d) : CALIBRATE & GROUND - REPORT =====")
     threshold = choose_threshold(rows)
     grounded = run_answers(rows, threshold, collection, grounded=True)
@@ -259,7 +263,7 @@ def main():
     report_answers(rows, grounded, ungrounded)
     save_csv(rows, grounded, ungrounded)
 
-    # -- (e) Chunk Size Experiment --
+    # --- (e). Chunk Size Experiment ---
     print(f"\n\n===== Task-4.(e) : CHUNK SIZE EXPERIMENT - REPORT =====")
     chunk_size_experiment(ev)
 
